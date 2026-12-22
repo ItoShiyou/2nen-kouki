@@ -100,14 +100,6 @@ function escapeText(value) {
   }
   const norm = text => text.normalize('NFKC').replace(/\s/gu, '').toLowerCase();
 
-  function meter(label, count, total) {
-    const meter = el('progress');
-    meter.max = total || 1;
-    meter.value = count;
-    meter.setAttribute('aria-label', label);
-    return meter;
-  }
-
   const groupNames = {past: '過去問・問題集', practice: '予想問題', quiz: '4択', written: '記述', mock: '模試', lessons: '要点カード', parasites: '鑑別ナビ'};
   const groupOrder = ['past', 'practice', 'lessons', 'quiz', 'written', 'mock', 'parasites'];
 
@@ -124,42 +116,299 @@ function escapeText(value) {
       saved.ids.every((id, index) => hasQuestion(id) && saved.entries[index] && typeof saved.entries[index] === 'object');
   }
 
+  const icons = {
+    check: 'm5 12 4 4L19 6', x: 'm6 6 12 12M18 6 6 18', left: 'm15 6-6 6 6 6',
+    right: 'm9 6 6 6-6 6', arrow: 'M5 12h14m-6-6 6 6-6 6', play: 'M9 5l11 7-11 7z',
+    past: 'M5 4h14v16H5zM8 8h8m-8 4h8m-8 4h5',
+    practice: 'M12 2l1.6 6.4L20 10l-6.4 1.6L12 18l-1.6-6.4L4 10l6.4-1.6zM19 16v5m-2.5-2.5h5',
+    lessons: 'M5 7h14v13H5zM8 4h11M9 12h6m-6 4h4',
+    quiz: 'M4 4h6v6H4zm10 0h6v6h-6zM4 14h6v6H4zm10 0h6v6h-6z',
+    written: 'm4 20 1-5L16 4l4 4L9 19zm10-14 4 4',
+    mock: 'M9 3h6m-3 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zm0 4v4l3 1',
+    parasites: 'm20 20-5-5m-2-10a6 6 0 1 0 0 12 6 6 0 0 0 0-12z',
+    retry: 'M4 11a8 8 0 1 1 2 7m-2-7V5m0 6h6',
+    mark: 'M6 4h12v16l-6-4-6 4z'
+  };
+
+  function svg(tag, attributes) {
+    const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+    for (const [name, value] of Object.entries(attributes)) node.setAttribute(name, value);
+    return node;
+  }
+
+  function icon(name) {
+    const node = svg('svg', {viewBox: '0 0 24 24', class: 'icon', 'aria-hidden': 'true'});
+    node.append(svg('path', {d: icons[name]}));
+    return node;
+  }
+
+  function iconButton(label, name, action, className = '', disabled = false) {
+    const control = button('', action, 'icon-button ' + className, disabled);
+    control.setAttribute('aria-label', label);
+    control.append(icon(name));
+    return control;
+  }
+
+  function ring(done, total, label, complete = false) {
+    const percent = total ? Math.round(100 * done / total) : 0;
+    const node = svg('svg', {viewBox: '0 0 100 100', 'aria-hidden': 'true'});
+    node.append(svg('circle', {cx: 50, cy: 50, r: 43, class: 'ring-track'}),
+      svg('circle', {cx: 50, cy: 50, r: 43, pathLength: 100, 'stroke-dasharray': percent + ' 100',
+        transform: 'rotate(-90 50 50)', class: percent ? 'ring-fill' : 'ring-fill ring-empty'}));
+    const center = complete ? icon('check') : el('span', percent + '%');
+    const result = region('span', 'ring', node, center);
+    result.setAttribute('role', 'img');
+    result.setAttribute('aria-label', label + ' ' + percent + '%');
+    return result;
+  }
+
+  const illustrations = {
+    a: '<circle cx="154" cy="117" r="88" class="art-halo"/><path d="M126 207v-76L59 64l24-24 65 64 64-64 24 24-66 67v76z" class="art-fill"/><path d="M126 207v-76L59 64l24-24 65 64 64-64 24 24-66 67v76M104 103L72 71m120 32 33-32M126 156h44m-44 24h44" class="art-line"/><path d="M32 57V37m-10 10h20m216 134v-24m-12 12h24" class="art-line"/><circle cx="222" cy="134" r="7" class="art-fill"/><circle cx="79" cy="145" r="10" class="art-line"/>',
+    b: '<circle cx="170" cy="120" r="96" class="art-halo"/><path d="M37 152c46 0 50-14 63-14 22 0 21 14 36 14 33 0 30-90 53-90 26 0 25 111 55 111 14 0 21-21 47-21v43H37z" class="art-fill"/><path d="M40 73v122h249M41 151h248m-213 43V70m43 123V70m44 123V70m44 123V70m44 123V70" class="art-grid"/><path d="M37 152c46 0 50-14 63-14 22 0 21 14 36 14 33 0 30-90 53-90 26 0 25 111 55 111 14 0 21-21 47-21" class="art-line"/><circle cx="189" cy="62" r="9" class="art-dot"/>',
+    c: '<circle cx="171" cy="110" r="96" class="art-halo"/><path d="M168 197C145 174 62 127 62 76c0-46 61-63 106-17 45-46 106-29 106 17 0 51-83 98-106 121z" class="art-fill"/><path d="M168 197C145 174 62 127 62 76c0-46 61-63 106-17 45-46 106-29 106 17 0 51-83 98-106 121zM38 112h83l16-24 18 47 26-68 16 45h89" class="art-line"/><path d="M245 155v28m-14-14h28M46 47v22M35 58h22" class="art-line"/><circle cx="95" cy="174" r="7" class="art-dot"/>',
+    d: '<circle cx="169" cy="114" r="95" class="art-halo"/><g transform="rotate(29 177 115)"><ellipse cx="177" cy="115" rx="64" ry="92" class="art-fill"/><ellipse cx="177" cy="115" rx="64" ry="92" class="art-line"/><ellipse cx="177" cy="115" rx="49" ry="74" class="art-grid"/><path d="M155 63c-40 29 14 50 35 25 27-32 43 24 10 35-20 6-42-15-55 4-9 17 10 36 34 27 17-7 29 0 21 14" class="art-line"/></g><ellipse cx="69" cy="144" rx="23" ry="34" transform="rotate(28 69 144)" class="art-grid"/><path d="M268 112v24m-12-12h24" class="art-line"/><circle cx="244" cy="195" r="7" class="art-dot"/>'
+  };
+
+  function art(code) {
+    const node = svg('svg', {viewBox: '0 0 300 230', class: 'subject-art', 'aria-hidden': 'true'});
+    node.innerHTML = illustrations[code];
+    return node;
+  }
+
+  function record(code, section, id, value) {
+    try {
+      const current = read(code);
+      current[section][id] = value;
+      localStorage.setItem(keyFor(code), JSON.stringify(current));
+      warning.textContent = '';
+      return current;
+    } catch {
+      warning.textContent = 'この端末に記録を保存できませんでした。';
+    }
+  }
+
+  const dayNumber = date => Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 86400000;
+
+  function sameAnswers(a, b) {
+    return a.length === b.length && b.every(value => a.includes(value));
+  }
+
+  const shortWordBank = q => q.options?.length >= 12 && q.options.every(text => text.length <= 16);
+  function focusHeading(heading) {
+    heading.tabIndex = -1;
+    heading.focus();
+  }
+
+  const clozeAnswer = q => q.answers.map((answers, i) => (i + 1) + '　' + answers.join(' ／ ')).join('\n');
+
+  function verdictHeading(correct, tag) {
+    return region(tag, 'verdict-title', region('span', 'verdict-icon', icon(correct ? 'check' : 'x')),
+      el('span', correct ? '正解' : '不正解'));
+  }
+
+  function feedback(q, entry, correct, review = false, heading = 'h2') {
+    const box = region('section', 'feedback ' + (correct ? 'correct' : 'incorrect'));
+    if (heading) box.append(verdictHeading(correct, review ? 'h3' : heading));
+    if (q.type === 'choice') {
+      if (review) box.append(el('p', '解答　' + (entry.selected ?? []).map(i => q.options[i]).join(' ／ '), 'preserve'));
+      box.append(el('p', '正答　' + q.answer.map(i => q.options[i]).join(' ／ '), 'preserve'));
+    } else if (q.type === 'cloze') {
+      if (review && entry.inputs?.some(Boolean)) box.append(el('p', '解答　' + entry.inputs.join(' ／ '), 'preserve'));
+      box.append(el('p', clozeAnswer(q), 'preserve'));
+    } else if (q.model) {
+      box.append(el('p', q.model, 'preserve'));
+    }
+    if (q.explanation) box.append(el('p', q.explanation, 'preserve'));
+    return box;
+  }
+
+  function choiceOptions(q, entry, onSelect, wordBank = false) {
+    const multiple = q.answer.length > 1;
+    const selected = entry.selected ?? [];
+    const label = multiple ? '当てはまるものを選ぶ' : '1つ選ぶ';
+    const options = region('fieldset', 'choices', el('legend', wordBank ? '語群 · ' + label : label));
+    const dense = shortWordBank(q);
+    const list = region('div', dense ? 'choice-list word-bank' : 'choice-list');
+    const controls = [];
+    for (const [i, text] of q.options.entries()) {
+      const letter = !dense && !/^\s*(?:[①-⑳㉑-㉟㊱-㊿]|[（(][0-9０-９A-Za-zＡ-Ｚａ-ｚア-ン]+[）)]|(?:[0-9０-９]+|[A-Za-zＡ-Ｚａ-ｚア-ン])[.．、:：)）])/u.test(text)
+        ? el('span', String.fromCharCode(65 + i), 'choice-letter') : undefined;
+      letter?.setAttribute('aria-hidden', 'true');
+      const content = [letter, el('span', text, 'preserve')].filter(Boolean);
+      let option;
+      if (!multiple) {
+        option = button('', () => {
+          entry.selected = [i];
+          controls.forEach((control, j) => control.setAttribute('aria-pressed', j === i));
+          onSelect();
+        }, 'choice', entry.revealed);
+        option.append(...content);
+        option.setAttribute('aria-pressed', selected.includes(i));
+        controls.push(option);
+      } else {
+        const toggle = el('input', undefined, letter ? 'visually-hidden' : '');
+        toggle.type = 'checkbox';
+        toggle.checked = selected.includes(i);
+        toggle.disabled = entry.revealed;
+        option = region('label', 'choice multi-choice', toggle, ...content);
+        toggle.onchange = () => {
+          const saved = entry.selected ?? [];
+          entry.selected = toggle.checked ? [...saved, i] : saved.filter(value => value !== i);
+          onSelect();
+        };
+      }
+      if (entry.revealed && q.answer.includes(i)) option.classList.add('right-choice');
+      if (entry.revealed && selected.includes(i) && !q.answer.includes(i)) option.classList.add('wrong-choice');
+      list.append(option);
+    }
+    options.append(list);
+    return options;
+  }
+
   if (data.overview) {
-    function overview() {
+    const hero = document.getElementById('home-hero');
+    const resumeSlot = document.getElementById('home-resume');
+    const dailySlot = document.getElementById('daily-slot');
+    const names = Object.fromEntries(data.overview.map(({subject}) => [
+      subject, document.getElementById('subject-' + subject).textContent
+    ]));
+    let shownDay;
+    function overview(keepDaily = false) {
+      const day = dayNumber(new Date());
+      shownDay = day;
+      const daily = data.daily[((day % data.daily.length) + data.daily.length) % data.daily.length];
+      const week = Array(7).fill(0);
       let latest;
-      for (const {subject, groups} of data.overview) {
-        const state = load(subject);
+      let reviewSubject;
+      let mostMissed = 0;
+      let missedTotal = 0;
+      for (const {subject: code, groups, sets} of data.overview) {
+        const state = load(code);
         const keys = Object.values(groups).flat();
         const {done} = stats(keys, state);
-        document.getElementById('progress-' + subject).replaceChildren(
-          meter('進み具合', done, keys.length),
-          el('span', done + ' / ' + keys.length + '問', 'progress-label'));
-        for (const [group, ids] of Object.entries(groups)) {
+        document.getElementById('progress-' + code).replaceChildren(art(code),
+          ring(done, keys.length, '進み具合'),
+          el('span', done + ' / ' + keys.length + '問', 'progress-label'), icon('arrow'));
+
+        let missed = 0;
+        for (const key of keys) {
+          const result = state.results[key];
+          if (result?.correct === false) missed++;
+          if (!Number.isFinite(result?.at)) continue;
+          const age = day - dayNumber(new Date(result.at));
+          if (age >= 0 && age < week.length) week[week.length - 1 - age]++;
+        }
+        missedTotal += missed;
+        if (missed > mostMissed) {
+          mostMissed = missed;
+          reviewSubject = code;
+        }
+
+        for (const [group, ids] of [...Object.entries(groups), ['review', keys]]) {
           if (!ids.length) continue;
           const saved = state.sessions[group];
           const keySet = new Set(ids);
-          const resume = resumable(saved, id => keySet.has(group + ':' + id));
-          if (!resume && !saved?.lastActive && !ids.some(id => state.results[id])) continue;
-          const rank = saved?.lastActive ?? (resume ? 1 : 0);
-          if (!latest || rank > latest.rank) latest = {subject, group, resume, rank, saved};
+          const resume = resumable(saved, id => keySet.has(group === 'review' ? id : group + ':' + id));
+          if (group === 'review' && !resume) continue;
+          let recentKey;
+          let resultTime = 0;
+          if (group !== 'review') {
+            for (const key of ids) {
+              if (typeof state.results[key]?.correct !== 'boolean') continue;
+              const time = state.results[key].at ?? 0;
+              if (!recentKey || time > resultTime) {
+                recentKey = key;
+                resultTime = time;
+              }
+            }
+          }
+          if (!resume && !saved?.lastActive && !recentKey) continue;
+          const rank = Math.max(saved?.lastActive ?? 0, resultTime, resume ? 1 : 0);
+          if (latest && rank <= latest.rank) continue;
+          const activeId = (resume || (saved?.lastActive ?? 0) >= resultTime) ? saved?.ids?.[saved.index] : undefined;
+          const [setGroup, id] = group === 'review' || !activeId
+            ? (activeId ?? recentKey ?? '').split(/:(.*)/su) : [group, activeId];
+          const set = sets[setGroup]?.find(set => set.questions.includes(id));
+          latest = {code, group, resume, rank, saved, set, done, total: keys.length};
         }
       }
-      const home = document.getElementById('home-resume');
+
+      const retry = region(reviewSubject ? 'a' : 'div', 'home-tile retry-tile', icon('retry'),
+        el('h2', '解き直し'), el('p', String(missedTotal) + '問', 'tile-value'));
+      if (reviewSubject) retry.href = './' + reviewSubject + '/?review=1';
+      const weekly = week.reduce((sum, count) => sum + count, 0);
+      const chart = svg('svg', {viewBox: '0 0 112 42', class: 'week-bars', role: 'img',
+        'aria-label': '6日前から今日まで、' + week.map(count => count + '問').join('、')});
+      const max = Math.max(1, ...week);
+      week.forEach((count, i) => {
+        const height = count ? 5 + 34 * count / max : 4;
+        chart.append(svg('rect', {x: i * 16 + 4, y: 41 - height, width: 7, height, rx: 3.5,
+          class: count ? 'week-bar' : 'week-bar empty-bar'}));
+      });
+      document.getElementById('home-tiles').replaceChildren(retry,
+        region('section', 'home-tile week-tile', chart, el('h2', '今週'), el('p', weekly + '問', 'tile-value')));
+
+      if (keepDaily) return;
+      hero.dataset.accent = latest?.code ?? daily?.subject ?? 'a';
+      hero.className = 'home-hero color-surface ' + (latest ? 'resume-hero' : 'daily-hero');
+      document.body.dataset.accent = hero.dataset.accent;
       if (latest) {
-        const {subject, group, resume, saved} = latest;
-        const name = document.getElementById('subject-' + subject).textContent;
-        const link = region('a', 'resume-link', region('span', 'resume-copy',
-          el('strong', name), el('small', groupNames[group] + (resume ? ' · ' + (saved.index + 1) + ' / ' + saved.ids.length + '問' : ''))),
-        el('span', '続きから', 'resume-action'));
-        link.dataset.accent = subject;
-        link.href = './' + subject + '/?group=' + group + (resume ? '&resume=1' : '');
-        home.replaceChildren(link);
+        const {code, group, resume, saved, set, done, total} = latest;
+        const link = region('a', 'resume-link', region('span', 'play-icon', icon('play')), el('span', '続きから'));
+        link.href = './' + code + '/?' + (group === 'review' ? 'review=1' : 'group=' + group) + (resume ? '&resume=1' : '');
+        const setDone = resume ? saved.entries.filter(entry => typeof entry.correct === 'boolean').length : done;
+        const setTotal = resume ? saved.ids.length : total;
+        resumeSlot.replaceChildren(art(code), region('div', 'hero-resume-content',
+          region('div', 'hero-copy', el('h2', names[code]),
+            el('p', set?.title ?? groupNames[group] ?? '解き直し'), link),
+          region('div', 'hero-progress', ring(setDone, setTotal, '進み具合'),
+            el('span', setDone + ' / ' + setTotal + '問'))));
+        dailySlot.replaceChildren(...(daily ? [dailyCard(daily, day)] : []));
       } else {
-        home.replaceChildren();
+        dailySlot.replaceChildren();
+        resumeSlot.replaceChildren(...(daily ? [art(daily.subject), dailyCard(daily, day)] : []));
       }
     }
+
+    function dailyCard(q, day) {
+      const key = q.group + ':' + q.id;
+      const saved = load(q.subject).results[key];
+      const entry = saved?.daily === day ? {selected: saved.response, correct: saved.correct, revealed: true} : {};
+      const title = el('h2', '今日の1問');
+      const top = region('div', 'daily-prompt',
+        el('p', names[q.subject], 'daily-subject'), title, el('p', q.stem, 'daily-stem preserve'));
+      const answer = el('div', undefined, 'daily-answer');
+      const card = region('section', 'daily-card', top, answer);
+      card.dataset.accent = q.subject;
+      function render(moveFocus = false) {
+        const options = choiceOptions(q, entry, () => { submit.disabled = !entry.selected?.length; });
+        const submit = button('答え合わせ', () => {
+          entry.correct = sameAnswers(entry.selected, q.answer);
+          entry.revealed = true;
+          record(q.subject, 'results', key, {correct: entry.correct, response: entry.selected, at: Date.now(), daily: day});
+          render(true);
+          // Update the learning totals without moving the answer or its focus.
+          overview(true);
+        }, 'primary', !entry.selected?.length);
+        answer.replaceChildren(options);
+        if (!entry.revealed) answer.append(submit);
+        else {
+          const verdict = feedback(q, entry, entry.correct, false, 'h3');
+          answer.append(verdict);
+          if (moveFocus) focusHeading(verdict.children[0]);
+        }
+      }
+      render();
+      return card;
+    }
+
     overview();
-    window.addEventListener('pageshow', overview);
+    window.addEventListener('pageshow', event => {
+      if (event.persisted || shownDay !== dayNumber(new Date())) overview();
+    });
+    window.addEventListener('focus', () => {
+      if (shownDay !== dayNumber(new Date())) overview();
+    });
     return;
   }
 
@@ -173,7 +422,6 @@ function escapeText(value) {
   const passages = new Map();
   const passageKey = (group, q) => JSON.stringify([group, q.setId, q.context]);
   const markerPattern = /^[（(][A-Z0-9０-９①-㊿ア-ン]+[）)]$/u;
-  const shortWordBank = q => q.options?.length >= 12 && q.options.every(text => text.length <= 16);
   for (const [group, items] of Object.entries(questions)) {
     for (const q of items.values()) {
       if (!q.context || !markerPattern.test(q.stem) || !q.context.includes(q.stem)) continue;
@@ -187,26 +435,30 @@ function escapeText(value) {
   let group = initialGroup;
   let lessonIndex = -1;
   let session;
+  let reviewing = false;
+  let lastProgress;
+  const backlog = new Map(Object.entries(questions).flatMap(([id, items]) =>
+    [...items].map(([qid, q]) => [id + ':' + qid, {q, group: id, key: id + ':' + qid}])));
+
+  function item(id) {
+    return reviewing ? backlog.get(id) : {q: questions[group].get(id), group, key: group + ':' + id};
+  }
+
+  function subjectProgress() {
+    const keys = [...backlog.keys()];
+    const {done, accuracy} = stats(keys, state);
+    document.getElementById('subject-progress').replaceChildren(
+      ring(done, keys.length, '進み具合'),
+      region('div', 'subject-score', el('strong', accuracy), el('span', '正答率')));
+  }
+  document.getElementById('subject-art').replaceChildren(art(subject));
   let passageView;
   let filter = 'all';
   let shuffled = false;
 
   function save(section, id, value) {
     state[section][id] = value;
-    try {
-      const current = read(subject);
-      current[section][id] = value;
-      localStorage.setItem(keyFor(subject), JSON.stringify(current));
-      state = current;
-      warning.textContent = '';
-    } catch {
-      warning.textContent = 'この端末に記録を保存できませんでした。';
-    }
-  }
-
-  function focusHeading(heading) {
-    heading.tabIndex = -1;
-    heading.focus();
+    state = record(subject, section, id, value) ?? state;
   }
 
   function panel(heading, ...body) {
@@ -217,16 +469,15 @@ function escapeText(value) {
 
   function menu() {
     const tabs = sections.map(id => {
-      const tab = button(groupNames[id], () => open(id, true), 'menu-item');
+      const short = {past: '過去問', practice: '予想', lessons: '要点', quiz: '4択', written: '記述', mock: '模試', parasites: '鑑別'};
+      const tab = button('', () => open(id, true), 'menu-item');
       tab.setAttribute('aria-pressed', id === group);
+      tab.setAttribute('aria-label', groupNames[id]);
+      tab.append(icon(id), region('span', 'tab-text', el('span', short[id], 'tab-short'),
+        el('span', groupNames[id], 'tab-full')));
       return tab;
     });
     side.replaceChildren(...tabs);
-    // The tab strip clips its own overflow, including on narrow screens.
-    const selected = tabs[sections.indexOf(group)];
-    if (selected?.offsetLeft < side.scrollLeft || selected?.offsetLeft + selected?.offsetWidth > side.scrollLeft + side.clientWidth) {
-      side.scrollLeft = selected.offsetLeft;
-    }
   }
 
   function open(id, moveFocus = false) {
@@ -237,6 +488,7 @@ function escapeText(value) {
     shuffled = false;
     document.body.dataset.mode = '';
     menu();
+    subjectProgress();
     let heading;
     if (group === 'lessons') heading = lessons();
     else if (group === 'parasites') heading = parasites();
@@ -252,12 +504,15 @@ function escapeText(value) {
 
   function saveSession() {
     session.lastActive = Date.now();
-    save('sessions', group, session);
+    save('sessions', reviewing ? 'review' : group, session);
   }
 
   function setup() {
     document.body.dataset.mode = '';
     passageView = undefined;
+    reviewing = false;
+    lastProgress = undefined;
+    subjectProgress();
     const sets = data.groups[group].filter(set => set.items.length);
     const message = el('p', '', 'inline-message');
     message.setAttribute('role', 'status');
@@ -294,7 +549,7 @@ function escapeText(value) {
       resume.replaceChildren(
         region('span', 'resume-copy', el('strong', currentSet),
           el('small', (inProgress.index + 1) + ' / ' + inProgress.ids.length + '問')),
-        el('span', '続きから', 'resume-action'));
+        region('span', 'resume-action', icon('play'), el('span', '続きから')));
       actions.append(resume);
     }
     const startAll = button(inProgress ? 'すべてのセットから始める' : group === 'mock' ? '模試を始める' : '演習を始める',
@@ -321,22 +576,23 @@ function escapeText(value) {
     updateFilters();
     chips.append(missed, marked, shuffle);
 
-    const rows = sets.map(set => {
-      const {done, accuracy} = stats(set.items.map(q => group + ':' + q.id), state);
-      const row = button('', () => begin([set]), 'set-row');
+    const progress = sets.map(set => stats(set.items.map(q => group + ':' + q.id), state));
+    const next = progress.findIndex(({done}, i) => done < sets[i].items.length);
+    const rows = sets.map((set, i) => {
+      const {done, accuracy} = progress[i];
       const total = set.items.length;
-      const arrow = el('span', '›', 'set-arrow');
-      arrow.setAttribute('aria-hidden', 'true');
-      row.append(region('span', 'set-info',
-        el('strong', set.title),
-        region('span', 'set-stats', el('span', '進捗 ' + done + ' / ' + total + '問'), el('span', '正答率 ' + accuracy)),
-        meter('進み具合', done, total)), arrow);
+      const row = button('', () => begin([set]), 'set-row' + (i === next ? ' next-set' : ''));
+      row.append(ring(done, total, '進み具合', done === total),
+        region('span', 'set-info', el('strong', set.title), el('span', done + ' / ' + total + '問', 'muted')),
+        el('span', '正答率 ' + accuracy, 'set-accuracy'),
+        icon('right'));
       return row;
     });
     return panel(groupNames[group], actions, chips, message, region('div', 'set-list', ...rows));
   }
 
   function start(ids) {
+    lastProgress = undefined;
     session = {ids, entries: ids.map(() => ({})), index: 0, complete: false};
     saveSession();
     focusHeading(renderQuestion());
@@ -344,12 +600,12 @@ function escapeText(value) {
 
   function current() {
     const id = session.ids[session.index];
-    return {q: questions[group].get(id), entry: session.entries[session.index], key: group + ':' + id};
+    return {...item(id), entry: session.entries[session.index]};
   }
 
   function remember(q, entry, key) {
     const response = q.type === 'choice' ? entry.selected : entry.inputs;
-    save('results', key, {correct: entry.correct, ...(response?.length && {response})});
+    save('results', key, {correct: entry.correct, at: Date.now(), ...(response?.length && {response})});
   }
 
   function grade(q, entry, key, correct) {
@@ -359,71 +615,21 @@ function escapeText(value) {
     saveSession();
   }
 
-  function sameAnswers(a, b) {
-    return a.length === b.length && b.every(value => a.includes(value));
-  }
-
-  function feedback(q, entry, correct, review = false) {
-    const title = el(review ? 'h3' : 'h2', correct ? '○ 正解' : '× 不正解');
-    const box = region('section', 'feedback ' + (correct ? 'correct' : 'incorrect'), title);
-    if (q.type === 'choice') {
-      if (review) box.append(el('p', '解答　' + (entry.selected ?? []).map(i => q.options[i]).join(' ／ '), 'preserve'));
-      box.append(el('p', '正答　' + q.answer.map(i => q.options[i]).join(' ／ '), 'preserve'));
-    } else if (q.type === 'cloze') {
-      if (review && entry.inputs?.some(Boolean)) box.append(el('p', '解答　' + entry.inputs.join(' ／ '), 'preserve'));
-      box.append(el('p', clozeAnswer(q), 'preserve'));
-    } else if (q.model) {
-      box.append(el('p', q.model, 'preserve'));
-    }
-    if (q.explanation) box.append(el('p', q.explanation, 'preserve'));
-    return box;
-  }
-
   function choices(q, entry, key, wordBank) {
-    const multiple = q.answer.length > 1;
-    const mock = group === 'mock';
-    const selected = entry.selected ?? [];
-    const label = multiple ? '当てはまるものを選ぶ' : '1つ選ぶ';
-    const options = region('fieldset', 'choices', el('legend', wordBank ? '語群 · ' + label : label));
-    const list = region('div', shortWordBank(q) ? 'choice-list word-bank' : 'choice-list');
+    const mock = !reviewing && group === 'mock';
     const submit = button(mock ? nextLabel() : '答え合わせ', () => {
       if (mock) move(1);
       else {
         grade(q, entry, key, sameAnswers(entry.selected ?? [], q.answer));
         showAnswer();
       }
-    }, 'primary', !selected.length);
-    const controls = [];
-    for (const [i, text] of q.options.entries()) {
-      let option;
-      if (!multiple) {
-        option = button(text, () => {
-          entry.selected = [i];
-          controls.forEach((control, j) => control.setAttribute('aria-pressed', j === i));
-          submit.disabled = false;
-          saveSession();
-        }, 'choice preserve', entry.revealed);
-        option.setAttribute('aria-pressed', selected.includes(i));
-        controls.push(option);
-      } else {
-        const toggle = el('input');
-        toggle.type = 'checkbox';
-        toggle.checked = selected.includes(i);
-        toggle.disabled = entry.revealed;
-        option = region('label', 'choice', toggle, el('span', text, 'preserve'));
-        toggle.onchange = () => {
-          const saved = entry.selected ?? [];
-          entry.selected = toggle.checked ? [...saved, i] : saved.filter(value => value !== i);
-          submit.disabled = !entry.selected.length;
-          saveSession();
-        };
-      }
-      if (entry.revealed && q.answer.includes(i)) option.classList.add('right-choice');
-      if (entry.revealed && selected.includes(i) && !q.answer.includes(i)) option.classList.add('wrong-choice');
-      list.append(option);
-    }
-    options.append(list);
-    const body = entry.revealed ? region('div', 'response-content', feedback(q, entry, entry.correct), options) : options;
+    }, 'primary', !entry.selected?.length);
+    const options = choiceOptions(q, entry, () => {
+      submit.disabled = !entry.selected?.length;
+      saveSession();
+    }, wordBank);
+    const body = entry.revealed
+      ? region('div', 'response-content', feedback(q, entry, entry.correct, false, null), options) : options;
     return {body, actions: entry.revealed ? [] : [submit]};
   }
 
@@ -431,8 +637,6 @@ function escapeText(value) {
     const heading = renderQuestion();
     focusHeading(activity.querySelector('.feedback h2') ?? heading);
   }
-
-  const clozeAnswer = q => q.answers.map((answers, i) => (i + 1) + '　' + answers.join(' ／ ')).join('\n');
 
   function cloze(q, entry, key) {
     const form = el('form', undefined, 'cloze-form');
@@ -470,7 +674,7 @@ function escapeText(value) {
     } else if (entry.correct === undefined || entry.self) {
       form.append(model(q, entry, key, '答え', clozeAnswer(q)));
     } else {
-      form.append(feedback(q, entry, entry.correct));
+      form.append(feedback(q, entry, entry.correct, false, null));
     }
     return {body: form, actions};
   }
@@ -534,21 +738,21 @@ function escapeText(value) {
     return {body: box, actions: entry.revealed ? [] : [reveal(entry, label + 'を見る')]};
   }
 
-  function contextFor(q) {
+  function contextFor(q, questionGroup) {
     if (!q.context) return {};
     const bank = q.options && '\n語群\n' + q.options.join(', ');
     const wordBank = Boolean(bank && q.context.endsWith(bank));
     const text = wordBank ? q.context.slice(0, -bank.length) : q.context;
-    const markers = passages.get(passageKey(group, q));
+    const markers = passages.get(passageKey(questionGroup, q));
     const responses = new Map();
     if (markers) {
       const indices = new Map(session.ids.map((id, index) => [id, index]));
       for (const [marker, item] of markers) {
-        const index = indices.get(item.id);
+        const index = indices.get(reviewing ? questionGroup + ':' + item.id : item.id);
         const entry = session.entries[index];
-        const saved = state.results[group + ':' + item.id]?.response;
+        const saved = state.results[questionGroup + ':' + item.id]?.response;
         // A fresh attempt starts with empty blanks for the questions it contains.
-        const response = entry ? (entry.revealed || group === 'mock' ? entry.selected ?? entry.inputs : undefined) : saved;
+        const response = entry ? (entry.revealed || (!reviewing && group === 'mock') ? entry.selected ?? entry.inputs : undefined) : saved;
         const answer = (item.options ? response?.map(i => item.options[i]) : response)?.filter(Boolean).join(' ／ ');
         if (answer) responses.set(marker, answer);
       }
@@ -584,7 +788,7 @@ function escapeText(value) {
     passage.setAttribute('aria-label', '共通文の本文');
     const context = region('details', 'context', el('summary', '共通文'), passage);
     context.open = true;
-    return {context, wordBank, passage, active, key: passageKey(group, q)};
+    return {context, wordBank, passage, active, key: passageKey(questionGroup, q)};
   }
 
   function questionTitle(q, index = session.index) {
@@ -597,28 +801,35 @@ function escapeText(value) {
 
   function renderQuestion() {
     document.body.dataset.mode = 'question';
-    const {q, entry, key} = current();
-    const view = contextFor(q);
+    const {q, entry, key, group: questionGroup} = current();
+    const view = contextFor(q, questionGroup);
     const {context, wordBank, passage, active} = view;
-    const bookmark = button('☆', () => {
+    const bookmark = iconButton('ブックマーク', 'mark', () => {
       save('marks', key, !state.marks[key]);
       markLabel();
-    }, 'icon-button bookmark');
-    bookmark.setAttribute('aria-label', 'ブックマーク');
+    }, 'bookmark');
     function markLabel() {
-      bookmark.textContent = state.marks[key] ? '★' : '☆';
       bookmark.setAttribute('aria-pressed', Boolean(state.marks[key]));
     }
     markLabel();
-    const close = button('×', () => focusHeading(setup()), 'icon-button close');
-    close.setAttribute('aria-label', '閉じる');
+    const close = iconButton('閉じる', 'x', () => focusHeading(setup()), 'close');
     const title = el('h1', questionTitle(q), 'question-title');
     const count = el('span', (session.index + 1) + ' / ' + session.ids.length, 'question-count');
     count.id = 'question-position';
     title.setAttribute('aria-describedby', count.id);
+    const percent = 100 * (session.index + 1) / session.ids.length;
+    const progress = svg('svg', {viewBox: '0 0 100 10', preserveAspectRatio: 'none',
+      class: 'question-meter', role: 'progressbar', 'aria-label': '問題番号',
+      'aria-valuemax': session.ids.length, 'aria-valuemin': 0, 'aria-valuenow': session.index + 1});
+    const track = svg('line', {x1: 0, y1: 5, x2: 100, y2: 5, class: 'meter-track'});
+    const fill = svg('line', {x1: 0, y1: 5, x2: percent, y2: 5, class: 'meter-fill'});
+    const moving = lastProgress !== percent && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    if (moving) fill.append(svg('animate', {attributeName: 'x2', from: lastProgress ?? 0, to: percent,
+      dur: '260ms', calcMode: 'spline', keySplines: '.15 .65 .25 1'}));
+    progress.append(track, fill);
     const controls = region('div', 'question-top',
       region('div', 'question-toolbar', close, region('div', 'question-heading', title, count), bookmark),
-      meter('問題番号', session.index + 1, session.ids.length));
+      progress);
     const meta = [q.setTitle, q.unit].filter((value, index, all) => value && value !== title.textContent && all.indexOf(value) === index);
     const stem = el('p', q.stem, 'stem preserve');
     if (active) stem.classList.add('visually-hidden');
@@ -640,10 +851,12 @@ function escapeText(value) {
       content = region('div', 'question-single', prompt, response.body);
     }
 
-    const previous = button('前へ', () => move(-1), undefined, session.index === 0);
-    if (entry.correct !== undefined && group !== 'mock') response.actions.push(button(nextLabel(), () => move(1), 'primary'));
-    const footer = region('div', 'question-footer',
-      region('div', 'question-nav', previous, region('div', 'question-actions', ...response.actions)));
+    const previous = iconButton('前へ', 'left', () => move(-1), 'previous', session.index === 0);
+    const graded = typeof entry.correct === 'boolean' && (reviewing || group !== 'mock');
+    if (graded) response.actions.push(button(nextLabel(), () => move(1), 'primary'));
+    const verdict = graded && !entry.self ? [verdictHeading(entry.correct, 'h2')] : [];
+    const footer = region('div', 'question-footer' + (verdict.length ? ' feedback ' + (entry.correct ? 'correct' : 'incorrect') : ''),
+      ...verdict, region('div', 'question-nav', previous, region('div', 'question-actions', ...response.actions)));
     const scroll = region('div', 'question-scroll', content);
     scroll.tabIndex = 0;
     scroll.setAttribute('role', 'region');
@@ -653,6 +866,11 @@ function escapeText(value) {
     if (samePassage && (!active || q.stem === passageView.marker)) context.open = passageView.context.open;
     passageView = context ? {...view, marker: q.stem} : undefined;
     activity.replaceChildren(region('div', 'question-shell', controls, scroll, footer));
+    if (moving) {
+      content.animate?.([{transform: 'translateX(9px)', opacity: .65}, {transform: 'translateX(0)', opacity: 1}],
+        {duration: 190, easing: 'ease-out'});
+    }
+    lastProgress = percent;
     if (context?.open) passage.scrollTop = scrollTop;
     if (context?.open && active?.getBoundingClientRect) {
       const blank = active.getBoundingClientRect();
@@ -667,7 +885,7 @@ function escapeText(value) {
   function move(by) {
     if (session.index + by === session.ids.length) {
       session.complete = true;
-      if (group === 'mock') {
+      if (!reviewing && group === 'mock') {
         session.ids.forEach((id, i) => {
           const q = questions[group].get(id);
           const entry = session.entries[i];
@@ -694,22 +912,35 @@ function escapeText(value) {
     buttons.append(button('演習一覧へ', () => focusHeading(setup()), missed.length ? undefined : 'primary'));
     const entries = session.ids.map((id, i) => {
       const entry = session.entries[i];
-      const q = questions[group].get(id);
+      const {q} = item(id);
       return {q, entry, title: questionTitle(q, i)};
     });
     function reviewList(title, entries) {
       return region('section', 'result-list', el('h2', title), ...entries.map(({q, entry, title}) =>
         region('details', 'result-item',
-          el('summary', [q.setTitle, title].filter((value, index, all) => all.indexOf(value) === index).join(' · ')),
+          region('summary', '', el('span', title, 'result-number'), el('span', q.setTitle)),
           ...(q.context ? [el('p', q.context, 'preserve')] : []),
           el('p', q.stem, 'preserve'), feedback(q, entry, entry.correct, true))));
     }
-    const body = [region('div', 'result-score', el('span', '正答率'),
-      el('p', Math.round(100 * correct / total) + '%', 'score'),
-      el('p', correct + ' / ' + total + '問', 'muted'),
-      meter('正答率', correct, total)), buttons];
+    const wrong = session.entries.filter(entry => entry.correct === false &&
+      (reviewing || group !== 'mock' || entry.selected?.length)).length;
+    const unanswered = total - correct - wrong;
+    const parts = [['正解', correct, 'correct'], ['間違い', wrong, 'incorrect'], ['未回答', unanswered, 'unanswered']];
+    const bar = svg('svg', {viewBox: '0 0 100 10', preserveAspectRatio: 'none', class: 'score-bar',
+      role: 'img', 'aria-label': parts.map(([label, count]) => label + ' ' + count + '問').join('、')});
+    let x = 0;
+    for (const [_, count, kind] of parts) {
+      const width = 100 * count / total;
+      if (count) bar.append(svg('rect', {x, y: 0, width, height: 10, class: kind}));
+      x += width;
+    }
+    const body = [region('div', 'result-score',
+      region('div', 'result-dial', ring(correct, total, '正答率'), el('span', '正答率'), el('p', correct + ' / ' + total + '問')),
+      bar, region('div', 'score-tiles', ...parts.slice(0, 2).map(([label, count, kind]) =>
+        region('div', 'score-tile ' + kind, icon(kind === 'correct' ? 'check' : 'x'), el('span', label), el('strong', count + '問')))),
+      ...(unanswered ? [el('p', '未回答 ' + unanswered + '問', 'muted')] : [])), buttons];
     if (missed.length) body.push(reviewList('間違えた問題', entries.filter(({entry}) => !entry.correct)));
-    if (group === 'mock' && correct) body.push(reviewList('正解した問題', entries.filter(({entry}) => entry.correct)));
+    if (!reviewing && group === 'mock' && correct) body.push(reviewList('正解した問題', entries.filter(({entry}) => entry.correct)));
     const title = el('h1', '結果');
     activity.replaceChildren(region('div', 'panel result-panel', title, ...body));
     return title;
@@ -741,10 +972,14 @@ function escapeText(value) {
     if (lessonIndex < 0) {
       const items = data.lessons.map((unit, i) => {
         const done = unit.cards.filter(card => state.cards[i + ':' + card.title]).length;
-        return button(unit.title + '　' + done + ' / ' + unit.cards.length + '枚', () => {
+        const control = button('', () => {
           lessonIndex = i;
           focusHeading(lessons());
-        }, 'unit-choice');
+        }, 'set-row unit-choice');
+        control.append(ring(done, unit.cards.length, '確認済み', done === unit.cards.length),
+          region('span', 'set-info', el('strong', unit.title), el('span', done + ' / ' + unit.cards.length + '枚', 'muted')),
+          icon('right'));
+        return control;
       });
       const refs = sources(data.refs);
       return panel('要点カード', region('div', 'unit-list', ...items), ...[refs].filter(Boolean));
@@ -829,7 +1064,19 @@ function escapeText(value) {
   }
 
   open(group);
-  if (params.get('resume') === '1' && savedSession()) {
+  if (params.get('review') === '1') {
+    const saved = state.sessions.review;
+    const missed = [...backlog.keys()].filter(key => state.results[key]?.correct === false);
+    if (params.get('resume') === '1' && resumable(saved, id => backlog.has(id))) {
+      reviewing = true;
+      session = saved;
+      saveSession();
+      focusHeading(renderQuestion());
+    } else if (missed.length) {
+      reviewing = true;
+      start(missed);
+    }
+  } else if (params.get('resume') === '1' && savedSession()) {
     session = savedSession();
     saveSession();
     focusHeading(renderQuestion());
