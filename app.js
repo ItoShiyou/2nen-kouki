@@ -432,6 +432,8 @@ function escapeText(value) {
   }
   const params = new URLSearchParams(window.location?.search);
   const initialGroup = sections.includes(params.get('group')) ? params.get('group') : sections[0];
+  // A unit-scoped URL is opt-in; ordinary tabs and saved progress retain their behaviour.
+  let flowUnit = data.lessons?.findIndex(unit => unit.title === params.get('unit')) ?? -1;
   let group = initialGroup;
   let lessonIndex = -1;
   let session;
@@ -467,10 +469,48 @@ function escapeText(value) {
     return title;
   }
 
+  function flowLink(label, href) {
+    const link = el('a', label, 'source-link');
+    link.href = href;
+    return link;
+  }
+
+  function unitURL(mode, unit) {
+    return '?' + new URLSearchParams({group: mode, unit: unit.title}).toString();
+  }
+
+  function examMode() {
+    return sections.includes('past') ? 'past' : sections.includes('practice') ? 'practice' : 'mock';
+  }
+
+  function unitFlow(unit, stage, score) {
+    const lecture = '../lecture.html?' + new URLSearchParams({subject, unit: unit.title});
+    const exam = examMode();
+    const examLabel = exam === 'past' ? '過去問・問題集' : exam === 'practice' ? '予想問題' : '模試';
+    const examNote = subject === 'c'
+      ? '医科生理学は公開アプリ内に本試験の過去問セットがないため、予想問題へ進み、別途手元の過去問も確認する。'
+      : subject === 'a'
+      ? '対応する章の問題集へ。記述も別途練習する。'
+      : '過去問・問題集は年度・形式別。今回の単元に関係する問題から取り組む。';
+    const instruction = stage === 'quiz-result'
+      ? (score >= 0.8 ? 'この単元の基礎問題全体で8割以上正解済み。次は試験形式の演習で不足を見つけよう。' : 'この単元の基礎問題全体で正解済みが8割未満。未演習の問題も解き、分からなかった仕組みをカードに戻って確認しよう。')
+      : 'スライド→要点カード→単元別4択→試験形式の順。基本問題を資料なしで8割程度解けることが次の目安。';
+    return region('aside', 'lesson-card study-flow',
+      el('h3', 'この単元の学習ルート'),
+      el('p', instruction),
+      region('div', 'actions',
+        flowLink('① 図解スライド', lecture),
+        flowLink('② 要点カード', unitURL('lessons', unit)),
+        flowLink('③ 基礎4択', unitURL('quiz', unit)),
+        flowLink('④ ' + examLabel, unitURL(exam, unit))),
+      el('p', examNote, 'muted'),
+      el('p', '8割は学習の目安であり、本試験の得点を保証するものではありません。', 'muted'));
+  }
+
   function menu() {
     const tabs = sections.map(id => {
       const short = {past: '過去問', practice: '予想', lessons: '要点', quiz: '4択', written: '記述', mock: '模試', parasites: '鑑別'};
-      const tab = button('', () => open(id, true), 'menu-item');
+      const tab = button('', () => { flowUnit = -1; open(id, true); }, 'menu-item');
       tab.setAttribute('aria-pressed', id === group);
       tab.setAttribute('aria-label', groupNames[id]);
       tab.append(icon(id), region('span', 'tab-text', el('span', short[id], 'tab-short'),
@@ -482,7 +522,7 @@ function escapeText(value) {
 
   function open(id, moveFocus = false) {
     group = id;
-    lessonIndex = -1;
+    lessonIndex = id === 'lessons' ? flowUnit : -1;
     session = undefined;
     filter = 'all';
     shuffled = false;
@@ -513,7 +553,15 @@ function escapeText(value) {
     reviewing = false;
     lastProgress = undefined;
     subjectProgress();
-    const sets = data.groups[group].filter(set => set.items.length);
+    const allSets = data.groups[group].filter(set => set.items.length);
+    const selectedUnit = data.lessons?.[flowUnit];
+    // Immunology's question bank spans chapters; other past-question groups are year/form based.
+    const chapterGroups = [[1],[2],[3],[4,5],[6,7],[8],[9],[10],[11],[12],[13]];
+    const idsForChapter = subject === 'a' && group === 'past' && selectedUnit
+      ? chapterGroups[flowUnit]?.map(n => 'a-ch' + String(n).padStart(2, '0')) : null;
+    const scoped = selectedUnit && group === 'quiz' ? allSets.filter(set => set.title === selectedUnit.title)
+      : idsForChapter ? allSets.filter(set => idsForChapter.includes(set.id)) : allSets;
+    const sets = scoped.length ? scoped : allSets;
     const message = el('p', '', 'inline-message');
     message.setAttribute('role', 'status');
 
@@ -537,7 +585,9 @@ function escapeText(value) {
       start(ids);
     }
 
-    const inProgress = savedSession();
+    const saved = savedSession();
+    const scopedIds = new Set(sets.flatMap(set => set.items.map(q => q.id)));
+    const inProgress = saved && saved.ids.every(id => scopedIds.has(id)) ? saved : undefined;
     const actions = region('div', 'setup-actions');
     if (inProgress) {
       const currentSet = questions[group].get(inProgress.ids[inProgress.index]).setTitle;
@@ -588,7 +638,10 @@ function escapeText(value) {
         icon('right'));
       return row;
     });
-    return panel(groupNames[group], actions, chips, message, region('div', 'set-list', ...rows));
+    const flow = selectedUnit ? unitFlow(selectedUnit, 'setup') : null;
+    const resetScope = selectedUnit ? button('全単元・全セットを表示', () => { flowUnit = -1; focusHeading(setup()); }, 'quiet') : null;
+    return panel(selectedUnit && sets !== allSets ? selectedUnit.title + '｜' + groupNames[group] : groupNames[group],
+      ...[flow,resetScope].filter(Boolean), actions, chips, message, region('div', 'set-list', ...rows));
   }
 
   function start(ids) {
@@ -939,6 +992,12 @@ function escapeText(value) {
       bar, region('div', 'score-tiles', ...parts.slice(0, 2).map(([label, count, kind]) =>
         region('div', 'score-tile ' + kind, icon(kind === 'correct' ? 'check' : 'x'), el('span', label), el('strong', count + '問')))),
       ...(unanswered ? [el('p', '未回答 ' + unanswered + '問', 'muted')] : [])), buttons];
+    if (!reviewing && group === 'quiz' && data.lessons?.[flowUnit]) {
+      const unit = data.lessons[flowUnit];
+      const unitIds = data.groups.quiz.filter(set => set.title === unit.title).flatMap(set => set.items.map(q => q.id));
+      const unitCorrect = unitIds.filter(id => state.results['quiz:' + id]?.correct === true).length;
+      body.push(unitFlow(unit, 'quiz-result', unitIds.length ? unitCorrect / unitIds.length : 0));
+    }
     if (missed.length) body.push(reviewList('間違えた問題', entries.filter(({entry}) => !entry.correct)));
     if (!reviewing && group === 'mock' && correct) body.push(reviewList('正解した問題', entries.filter(({entry}) => entry.correct)));
     const title = el('h1', '結果');
@@ -1018,9 +1077,10 @@ function escapeText(value) {
     });
     const refs = sources(unit.refs, unit.source);
     return panel(unit.title, button('単元一覧へ', () => {
+      flowUnit = -1;
       lessonIndex = -1;
       focusHeading(lessons());
-    }, 'quiet'), ...[unit.summary && el('p', unit.summary), refs].filter(Boolean), ...cards);
+    }, 'quiet'), ...[unit.summary && el('p', unit.summary), refs].filter(Boolean), unitFlow(unit, 'cards'), ...cards, unitFlow(unit, 'cards'));
   }
 
   function parasites() {

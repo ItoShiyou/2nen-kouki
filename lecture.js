@@ -7,6 +7,10 @@
   let params = new URLSearchParams(location.search);
   let subject = all.has(params.get('subject')) ? params.get('subject') : (all.has('c') ? 'c' : decks[0].subject);
   let index = Math.max(0, Math.min((Number.parseInt(params.get('slide'),10)||1)-1, all.get(subject).slides.length-1));
+  if (!params.has('slide') && params.has('unit')) {
+    const first = all.get(subject).slides.findIndex(slide => slide.unit === params.get('unit'));
+    if (first >= 0) index = first;
+  }
   const frame=byId('lecture-frame'), stage=byId('slide-stage'), jump=byId('lecture-jump');
   const safe = value => {
     try { const url = new URL(value); return url.protocol === 'https:' ? url.href : null; } catch { return null; }
@@ -48,8 +52,25 @@
     return article;
   }
   function updateURL() {
-    const url=new URL(location.href); url.searchParams.set('subject',subject);url.searchParams.set('slide',String(index+1));
+    const url=new URL(location.href); url.searchParams.set('subject',subject);url.searchParams.set('slide',String(index+1));url.searchParams.delete('unit');
     try{ history.replaceState(null,'',url); }catch{}
+  }
+  function unitRoute(deck, slide) {
+    const unitSlides = deck.slides.map((s,i)=>({s,i})).filter(({s})=>s.unit===slide.unit);
+    const position = unitSlides.findIndex(({i})=>i===index)+1;
+    const route=element('section','lecture-route');
+    route.append(element('h2','',slide.unit+'｜学習の進め方'),
+      element('p','', '① スライド '+position+' / '+unitSlides.length+'枚。図を見ずに要点を説明できるか、下の理解チェックで確かめよう。'));
+    const options=element('div','lecture-route-options');
+    const exam=subject==='c'?'practice':'past';
+    for(const [group,label] of [['lessons','② 要点カード'],['quiz','③ 基礎4択'],[exam,subject==='c'?'④ 予想問題':'④ 過去問・問題集']]) {
+      const a=element('a','lecture-route-link',label);
+      a.href='./'+subject+'/?'+new URLSearchParams({group,unit:slide.unit});
+      options.append(a);
+    }
+    route.append(options,element('p','', 'この単元のスライドとカードを確認したら、資料なしで基礎4択を8割程度解けることを目安に④へ。全科目のスライドを終える必要はありません。'),
+      element('p','lecture-route-note',subject==='c'?'医科生理学の本試過去問は手元の資料で別途確認。掲載は予想問題です。':'④で不足する知識を補い、記述も練習しましょう。'));
+    return route;
   }
   function show() {
     const deck=all.get(subject), slide=deck.slides[index]; if(!slide)return;
@@ -62,7 +83,7 @@
     const more=byId('lecture-more'), check=element('details'), summary=element('summary','','理解チェック：'+slide.check.q);
     check.append(summary,element('p','','答え：'+slide.check.a));
     const notes=element('details');notes.append(element('summary','','もう少し詳しく'),element('p','',slide.notes||slide.takeaway));
-    more.replaceChildren(check,notes);
+    more.replaceChildren(check,notes,unitRoute(deck,slide));
     updateURL();
   }
   function controls() {

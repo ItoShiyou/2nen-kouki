@@ -81,3 +81,12 @@ body.lecture { background:var(--page); background-image:none; }
  .lecture-print-slide { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
  .lecture-print-slide .slide-source a::after { content:" (" attr(href) ")"; font-size:7pt; }
 }
+
+.lecture-route { border:1px solid var(--line); border-radius:14px; background:var(--paper); padding:1rem; }
+.lecture-route h2 { font-size:1.12rem; color:var(--accent); }
+.lecture-route p { line-height:1.65; }
+.lecture-route-options { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.55rem; margin:.8rem 0; }
+.lecture-route-link { display:grid; place-items:center; min-height:44px; border:1px solid var(--line); border-radius:12px; padding:.65rem; font-weight:750; color:var(--accent); text-align:center; text-decoration:none; }
+.lecture-route-link:first-child { background:var(--face); color:var(--on); border-color:var(--face); }
+.lecture-route-note { font-size:.85rem; color:var(--muted); }
+@media(max-width:640px) { .lecture-route-options { grid-template-columns:1fr; } }
