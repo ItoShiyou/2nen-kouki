@@ -520,7 +520,9 @@ function escapeText(value) {
     side.replaceChildren(...tabs);
   }
 
+  let stopCardTracker = () => {};
   function open(id, moveFocus = false) {
+    stopCardTracker();
     group = id;
     lessonIndex = id === 'lessons' ? flowUnit : -1;
     session = undefined;
@@ -1028,6 +1030,8 @@ function escapeText(value) {
   }
 
   function lessons() {
+    stopCardTracker();
+    document.body.dataset.mode = '';
     if (lessonIndex < 0) {
       const items = data.lessons.map((unit, i) => {
         const done = unit.cards.filter(card => state.cards[i + ':' + card.title]).length;
@@ -1076,11 +1080,69 @@ function escapeText(value) {
         region('label', 'check-row', check, el('span', '確認済み')));
     });
     const refs = sources(unit.refs, unit.source);
-    return panel(unit.title, button('単元一覧へ', () => {
+    const position = el('span', '1 / ' + cards.length + '枚', 'card-position');
+    position.setAttribute('role', 'status');
+    position.setAttribute('aria-live', 'polite');
+    const meter = el('progress');
+    meter.max = Math.max(1, cards.length);
+    meter.value = 1;
+    meter.setAttribute('aria-label', '要点カードの閲覧位置');
+    let current = 0;
+    const previous = iconButton('前のカード', 'left', () => moveCard(-1), 'card-step', true);
+    const next = iconButton('次のカード', 'right', () => moveCard(1), 'card-step', cards.length <= 1);
+    const bar = region('nav', 'card-position-bar', previous,
+      region('div', 'card-position-main', el('small', '現在のカード'), position, meter), next);
+    bar.setAttribute('aria-label', 'カード閲覧位置');
+    cards.forEach((card, i) => {
+      card.dataset.cardNumber = String(i + 1);
+    });
+    function moveCard(delta) {
+      const target = cards[current + delta];
+      if (!target) return;
+      const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      target.scrollIntoView({block: 'start', behavior: reduced ? 'instant' : 'smooth'});
+    }
+    function syncPosition() {
+      if (!cards.length || typeof cards[0].getBoundingClientRect !== 'function') return;
+      const readingLine = Math.min(160, (window.innerHeight || 600) * .3);
+      let at = 0;
+      for (let i = 0; i < cards.length; i++) {
+        if (cards[i].getBoundingClientRect().top <= readingLine) at = i;
+        else break;
+      }
+      const scrollHeight = document.documentElement?.scrollHeight;
+      if (scrollHeight && window.scrollY + window.innerHeight >= scrollHeight - 2) at = cards.length - 1;
+      if (current !== at) { current = at; position.textContent = current + 1 + ' / ' + cards.length + '枚'; }
+      meter.value = current + 1;
+      previous.disabled = current === 0;
+      next.disabled = current === cards.length - 1;
+    }
+    let frame = 0;
+    const schedule = () => {
+      if (!frame) frame = window.requestAnimationFrame(() => { frame = 0; syncPosition(); });
+    };
+    const heading = panel(unit.title, button('単元一覧へ', () => {
       flowUnit = -1;
       lessonIndex = -1;
       focusHeading(lessons());
-    }, 'quiet'), ...[unit.summary && el('p', unit.summary), refs].filter(Boolean), unitFlow(unit, 'cards'), ...cards, unitFlow(unit, 'cards'));
+    }, 'quiet'), ...[unit.summary && el('p', unit.summary), refs].filter(Boolean), unitFlow(unit, 'cards'), ...cards, unitFlow(unit, 'cards'), bar);
+    document.body.dataset.mode = 'lesson';
+    syncPosition();
+    if (typeof window.addEventListener === 'function' && typeof window.requestAnimationFrame === 'function') {
+      window.addEventListener('scroll', schedule, {passive:true});
+      window.addEventListener('resize', schedule, {passive:true});
+      const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(schedule) : null;
+      for(const card of cards) observer?.observe(card);
+      stopCardTracker = () => {
+        window.removeEventListener('scroll', schedule);
+        window.removeEventListener('resize', schedule);
+        observer?.disconnect();
+        if(frame) window.cancelAnimationFrame(frame);
+        stopCardTracker = () => {};
+      };
+      schedule();
+    }
+    return heading;
   }
 
   function parasites() {
