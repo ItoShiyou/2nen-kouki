@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="480" viewBox="0 0 800 480" role="img" aria-labelledby="t d">
+<title id="t">細胞・組織・臓器のつながり</title><desc id="d">細胞が集まると組織になり、複数の組織が組み合わさると臓器として働く。</desc>
+<rect width="800" height="480" rx="24" fill="#f5f7fa"/>
+<g font-family="Noto Sans CJK JP,Yu Gothic,sans-serif" text-anchor="middle" fill="#173044">
+<text x="400" y="43" font-size="27" font-weight="700">体は小さな細胞の集まり</text>
+<rect x="25" y="70" width="236" height="335" rx="18" fill="#fff" stroke="#cfdae5"/>
+<rect x="282" y="70" width="236" height="335" rx="18" fill="#fff" stroke="#cfdae5"/>
+<rect x="539" y="70" width="236" height="335" rx="18" fill="#fff" stroke="#cfdae5"/>
+<text x="143" y="110" font-size="25" font-weight="700">細胞</text><text x="400" y="110" font-size="25" font-weight="700">組織</text><text x="657" y="110" font-size="25" font-weight="700">臓器</text>
+<ellipse cx="143" cy="225" rx="78" ry="61" fill="#dbeaf4" stroke="#4385b4" stroke-width="4"/><ellipse cx="143" cy="225" rx="28" ry="23" fill="#8c9cdb"/>
+<text x="143" y="324" font-size="20">体を作る</text><text x="143" y="353" font-size="20">小さな単位</text>
+<g fill="#dbeaf4" stroke="#4385b4" stroke-width="2">
+<rect x="325" y="155" width="150" height="30" rx="15"/><rect x="325" y="197" width="150" height="30" rx="15"/><rect x="325" y="239" width="150" height="30" rx="15"/><rect x="325" y="281" width="150" height="30" rx="15"/>
+</g><g fill="#8c9cdb"><ellipse cx="400" cy="170" rx="15" ry="7"/><ellipse cx="400" cy="212" rx="15" ry="7"/><ellipse cx="400" cy="254" rx="15" ry="7"/><ellipse cx="400" cy="296" rx="15" ry="7"/></g>
+<text x="400" y="350" font-size="20">例：心筋組織</text>
+<path d="M650 168C620 121 562 159 571 215C580 263 627 288 654 309C689 281 732 237 732 195C731 147 682 133 650 168Z" fill="#e7a2aa" stroke="#a14754" stroke-width="3"/>
+<path d="M651 167V285" stroke="#a14754" stroke-width="3" fill="none"/><path d="M618 158V133M682 158V131" stroke="#a14754" stroke-width="12" stroke-linecap="round"/>
+<text x="657" y="350" font-size="20">例：心臓</text><text x="657" y="379" font-size="18">複数の組織が働く</text>
+<text x="272" y="238" font-size="30" fill="#296386">›</text><text x="529" y="238" font-size="30" fill="#296386">›</text>
+<text x="400" y="450" font-size="20" fill="#526775">細胞 → 組織 → 臓器。どの大きさの話かを考える。</text>
+</g></svg>

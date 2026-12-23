@@ -18,12 +18,13 @@
 <h2 id="today">今日からの90分</h2>
 <article class="lesson-card">
 <ol>
+<li><a href="#foundation">全科目の前提：細胞・臓器・調節</a>（15分）</li>
 <li><a href="#c1">医科生理学①：心臓と血液の流れ</a>（25分）</li>
 <li><a href="#c2">医科生理学②：呼吸と酸素</a>（20分）</li>
-<li><a href="#a1">免疫学①：体を守る仕組み</a>（25分）</li>
-<li><a href="#b1">統合生理学①：神経が情報を伝える</a>（20分）</li>
+<li><a href="#a1">免疫学①：体を守る仕組み</a>（20分）</li>
+<li><a href="#b1">統合生理学①：神経が情報を伝える</a>（10分）</li>
 </ol>
-<p>各項目の図を見て、説明を自分の言葉で言えるか確かめる。答えられなかったら図を見直す。専門用語は説明ができてから覚える。</p>
+<p>この入門ガイドの後は、各科目の「要点カード」で該当単元の先頭にある入門カードを順番に開く。各項目の図を見て、説明を自分の言葉で言えるか確かめる。答えられなかったら図を見直す。専門用語は説明ができてから覚える。</p>
 <p class="muted">目標は「理解の土台を作ること」。今日だけで全科目を暗記する必要はない。</p>
 </article>
 </section>
@@ -41,14 +42,38 @@
 <p><a class="source-link" href="#c">① 医科生理学（1/18）</a> <a class="source-link" href="#a">② 免疫学（1/20）</a> <a class="source-link" href="#b">③ 統合生理学（1/27）</a> <a class="source-link" href="#d">④ 寄生虫学（1/25）</a></p>
 </article>
 </section>
+<section class="panel" id="foundation">
+<h2>00 どの科目にも共通する前提</h2>
+<p>用語を知らない状態なら、この3枚だけを最初に見てから各科目に入る。</p>
+<article class="lesson-card">
+<h3>① 細胞と臓器の大きさを区別する</h3>
+<figure class="lesson-figure"><img src="./figures/start-scale.svg" alt="細胞が集まって組織になり、複数の組織が心臓を作る"><figcaption>自作模式図。形と大きさの比は説明用。</figcaption></figure>
+<p>心臓はひとつの臓器。心臓の筋肉を作る小さな単位が心筋細胞で、同じように働く細胞などのまとまりが組織。細胞の中では、分子というさらに小さな物質が働く。免疫では細胞・分子、医科生理学では臓器から分子、統合生理学では神経細胞から脳の働きまで扱う。</p>
+<details><summary>確認：赤血球と心臓は同じ大きさの話？</summary><p>違う。赤血球は細胞、心臓は多数の細胞と組織からできた臓器。</p></details>
+<a class="source-link" href="https://openstax.org/books/anatomy-and-physiology-2e/pages/1-2-structural-organization-of-the-human-body">参考：OpenStax 人体の構造レベル</a>
+</article>
+<article class="lesson-card">
+<h3>② 体は一定の状態を保つように調節する</h3>
+<figure class="lesson-figure"><img src="./figures/start-feedback.svg" alt="暑いときに汗を出して熱を逃がし体温を下げる変化"><figcaption>自作模式図。体温の調節を例にする。</figcaption></figure>
+<p>暑い日に汗をかくのは、体温が上がりすぎないようにする反応。変化した状態を感知し、戻す方向へ調節することを負のフィードバックという。生理学では「何が変化→誰が感知→何を調節→どう戻る」の順に考える。正常値を覚える前にこの流れを理解する。</p>
+<details><summary>確認：体温が上がると汗を出すのは上げる方向？ 下げる方向？</summary><p>汗の蒸発で熱を逃がし、体温を下げる方向。</p></details>
+<a class="source-link" href="https://openstax.org/books/anatomy-and-physiology-2e/pages/1-5-homeostasis">参考：OpenStax 恒常性</a>
+</article>
+<article class="lesson-card">
+<h3>③ あらゆる仕組みは「何が・どこへ・何のために」で考える</h3>
+<figure class="lesson-figure"><img src="./figures/start-circulation.svg" alt="全身・右心・肺・左心をめぐる血液"><figcaption>自作模式図。肺で酸素を受け取り、全身で使う。</figcaption></figure>
+<p>図を指して説明する：何が動く？（血液）どこへ？（肺や全身）何のために？（酸素などを届けるため）。同じ問いは、免疫細胞の移動や神経の信号にも使える。わからない用語が出たら、まず図中でその位置と役割を探す。</p>
+<details><summary>確認：血液は肺で酸素を受け取ったら次にどこから全身へ出る？</summary><p>左心から全身へ向かう。</p></details>
+<a class="source-link" href="https://openstax.org/books/anatomy-and-physiology-2e/pages/20-5-circulatory-pathways">参考：OpenStax 循環の経路</a>
+</article></section>
 <section class="panel" id="c" data-accent="c">
 <h2>01 医科生理学｜最優先</h2>
 <p>体を「酸素を運ぶ・水や塩を調整する・栄養を取り込むシステム」として考える。まず臓器の仕事から。</p>
 <article class="lesson-card" id="c1">
 <h3>① 心臓は血液を回すポンプ</h3>
-<figure class="lesson-figure"><img src="./figures/c-phys-valves.svg" alt="心臓の弁と血液の流れ"><figcaption>弁が開く・閉じることで、一方向へ血液が流れる。</figcaption></figure>
+<figure class="lesson-figure"><img src="./figures/start-circulation.svg" alt="心臓と肺と全身の血液の流れ"><figcaption>右心→肺→左心→全身→右心。まず全体の流れを追う。</figcaption></figure>
 <p>心臓は2つのポンプを持つ。右心は肺へ、左心は全身へ血液を送る。肺では酸素を受け取り、全身の細胞は酸素を使う。弁は逆流を防ぐ。血圧は血を押す力、血流は実際に流れる量であり別物。</p>
-<p><strong>まず覚える：</strong>心房、心室、動脈、静脈、肺循環、体循環、弁、血圧。</p>
+<p><strong>用語：</strong>心房は血液を受け取る部屋、心室は送り出す部屋。動脈は心臓から出る血管、静脈は心臓に戻る血管。肺循環は心臓と肺、体循環は心臓と全身の間の流れ。弁は逆流防止の扉。</p><details><summary>全体像をつかんだら：心臓の弁の開閉を学ぶ</summary><figure class="lesson-figure"><img src="./figures/c-phys-valves.svg" alt="心周期の弁の開閉"><figcaption>左心室に血液が入る、収縮する、送り出す、緩む。弁が開く順番を観察する。</figcaption></figure></details>
 <details><summary>理解チェック：左心室から出た血液はどこへ行く？</summary><p>大動脈を経て全身の組織へ向かう。全身から戻った血液は右心から肺へ送られる。</p></details>
 </article>
 <article class="lesson-card" id="c2">
@@ -93,7 +118,7 @@
 <p><strong>まず覚える：</strong>B細胞、抗体、T細胞、抗原提示、MHC、ヘルパーT細胞。</p>
 <details><summary>理解チェック：抗体を大量に分泌するのはどの細胞の仲間？</summary><p>B細胞から分化する形質細胞。</p></details></article>
 <article class="lesson-card" id="a3"><h3>③ 免疫細胞が連絡し、反応する場所</h3>
-<figure class="lesson-figure"><img src="./figures/a-photo-lymphnode.svg" alt="実際のリンパ節の組織像"><figcaption>Netha Hussain, Wikimedia Commons, CC BY-SA 3.0。模式図と実組織像は縮尺が異なる。</figcaption></figure>
+<figure class="lesson-figure"><img src="./figures/a-photo-lymphnode.svg" alt="実際のリンパ節の組織像"><figcaption>Netha Hussain, <a href="https://commons.wikimedia.org/wiki/File:Lymph_node_histology.jpg">Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>。模式図と実組織像は縮尺が異なる。</figcaption></figure>
 <p>骨髄は多くの免疫細胞の出発点。胸腺ではT細胞が成熟・選択される。リンパ節は組織から流れてきた情報とリンパ球が出会う場所。細胞間の連絡に使われる分子の一つがサイトカイン。</p>
 <details><summary>理解チェック：T細胞が成熟する主な臓器は？</summary><p>胸腺。リンパ節は抗原とリンパ球が出会い応答する二次リンパ器官。</p></details></article>
 <article class="lesson-card"><h3>次の順番</h3><ol>
@@ -146,7 +171,7 @@
 </section>
 <section class="panel"><h2>いつ過去問に進む？</h2><article class="lesson-card">
 <p>各単元について「図なしで構造と因果を説明できる」「基本4択で解説なしに概ね7～8割解ける」を目安にする。完璧に覚える必要はない。基礎の1周目を早めに終え、過去問で不足分を補う。</p>
-<p>初学者は12月中に4科目の基礎を1周することを当面の目標にし、年明けに頻出問題・記述へ。医科生理と免疫は先に進め、統合生理の記述は基礎を理解した単元から早めに。寄生虫は少量ずつ反復する。</p>
+<p>初学者は各科目の要点カード先頭にある「入門」から始める。12月中に4科目の基礎を1周することを当面の目標にし、年明けに頻出問題・記述へ。医科生理と免疫は先に進め、統合生理の記述は基礎を理解した単元から早めに。寄生虫は少量ずつ反復する。</p>
 <p class="muted">試験日と範囲は学内案内を優先。アプリの正答率は目安であり、実際の試験点数を保証しない。画像の詳細な出典・参考文献は各科目の要点カードに記載。</p>
 </article></section>
 </main></body></html>

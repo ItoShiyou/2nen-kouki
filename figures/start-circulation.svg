@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="560" viewBox="0 0 800 560" role="img" aria-labelledby="t d">
+<title id="t">心臓・肺・全身の血液の流れ</title><desc id="d">全身から右心に戻る血液は肺で酸素を受け取り、左心から全身に送られる。</desc>
+<defs><marker id="blue" markerWidth="4" markerHeight="4" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#2463aa"/></marker><marker id="red" markerWidth="4" markerHeight="4" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#bd3b43"/></marker></defs>
+<rect width="800" height="560" rx="22" fill="#f5f7fa"/>
+<g font-family="Noto Sans CJK JP,Yu Gothic,sans-serif" text-anchor="middle" fill="#173044">
+<text x="400" y="44" font-size="28" font-weight="700">血液はずっと体の中を循環する</text>
+<path d="M355 90Q304 76 281 144Q269 199 319 198Q355 198 365 151V100M445 90Q496 76 519 144Q531 199 481 198Q445 198 435 151V100" fill="#f0d4d8" stroke="#95505c" stroke-width="3"/>
+<path d="M400 83V133L365 154M400 133L435 154" fill="none" stroke="#95505c" stroke-width="8" stroke-linecap="round"/>
+<text x="400" y="225" font-size="24" font-weight="700">肺：酸素を受け取る</text>
+<rect x="135" y="258" width="235" height="123" rx="20" fill="#e1effe" stroke="#2463aa" stroke-width="3"/>
+<rect x="430" y="258" width="235" height="123" rx="20" fill="#fde7e5" stroke="#bd3b43" stroke-width="3"/>
+<text x="252" y="302" font-size="28" font-weight="700">右心</text><text x="252" y="342" font-size="22">肺へ送る</text>
+<text x="548" y="302" font-size="28" font-weight="700">左心</text><text x="548" y="342" font-size="22">全身へ送る</text>
+<path d="M252 254V130H282" fill="none" stroke="#2463aa" stroke-width="8" marker-end="url(#blue)"/>
+<path d="M520 130H548V251" fill="none" stroke="#bd3b43" stroke-width="8" marker-end="url(#red)"/>
+<rect x="270" y="437" width="260" height="76" rx="20" fill="#e9efe8" stroke="#67806d" stroke-width="3"/>
+<text x="400" y="469" font-size="24" font-weight="700">全身の細胞</text><text x="400" y="497" font-size="19">酸素を使う</text>
+<path d="M548 385V475H535" fill="none" stroke="#bd3b43" stroke-width="8" marker-end="url(#red)"/>
+<path d="M266 475H252V389" fill="none" stroke="#2463aa" stroke-width="8" marker-end="url(#blue)"/>
+<text x="110" y="151" font-size="20" fill="#2463aa">酸素が少なめ</text><text x="690" y="151" font-size="20" fill="#bd3b43">酸素が多め</text>
+<text x="400" y="546" font-size="18" fill="#526775">青・赤は酸素量の違いを表す模式色（実際の血は赤色）</text>
+</g></svg>

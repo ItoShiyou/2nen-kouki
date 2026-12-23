@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="480" viewBox="0 0 800 480" role="img" aria-labelledby="t d">
+<title id="t">恒常性の例：暑いと汗が出る</title><desc id="d">体温が上がると体が変化を検知し、発汗などで体温を下げる方向に働く。</desc>
+<defs><marker id="arr" markerWidth="4" markerHeight="4" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#526775"/></marker></defs>
+<rect width="800" height="480" rx="24" fill="#f5f7fa"/>
+<g font-family="Noto Sans CJK JP,Yu Gothic,sans-serif" text-anchor="middle" fill="#173044">
+<text x="400" y="43" font-size="27" font-weight="700">体には状態を戻す調節がある</text>
+<rect x="25" y="83" width="224" height="256" rx="16" fill="#fff0e5" stroke="#d8874b" stroke-width="2"/>
+<rect x="288" y="83" width="224" height="256" rx="16" fill="#eef3ff" stroke="#839bcc" stroke-width="2"/>
+<rect x="551" y="83" width="224" height="256" rx="16" fill="#e7f5f1" stroke="#63a58e" stroke-width="2"/>
+<text x="137" y="121" font-size="22" font-weight="700">① 暑くなる</text>
+<circle cx="137" cy="192" r="41" fill="#ffce71" stroke="#d8874b" stroke-width="3"/>
+<g stroke="#d8874b" stroke-width="4" stroke-linecap="round"><path d="M137 137V146M137 238V247M82 192H91M183 192H192M98 153L105 160M169 224L176 231M176 153L169 160M105 224L98 231"/></g>
+<text x="137" y="278" font-size="21">体温が上がる</text>
+<text x="400" y="121" font-size="22" font-weight="700">② 変化を検知</text>
+<path d="M351 186Q334 149 370 147Q396 130 413 151Q456 136 460 178Q485 198 458 219Q452 251 420 247Q400 267 378 245Q340 239 351 186Z" fill="#aab9e8" stroke="#697dba" stroke-width="3"/>
+<text x="400" y="278" font-size="21">脳などが調節</text>
+<text x="663" y="121" font-size="22" font-weight="700">③ 汗が出る</text>
+<g fill="#58a8c5" stroke="#2b7f9e" stroke-width="2"><path d="M620 147Q597 180 604 195Q620 219 636 195Q643 180 620 147Z"/><path d="M666 162Q643 195 650 210Q666 234 682 210Q689 195 666 162Z"/><path d="M711 147Q688 180 695 195Q711 219 727 195Q734 180 711 147Z"/></g>
+<text x="663" y="278" font-size="20">蒸発で熱を逃がす</text>
+<path d="M251 210H280M514 210H543" stroke="#526775" stroke-width="4" marker-end="url(#arr)"/>
+<path d="M661 343V382H139V346" stroke="#526775" stroke-dasharray="7 5" stroke-width="4" fill="none" marker-end="url(#arr)"/>
+<text x="400" y="418" font-size="22" font-weight="700">体温が下がる方向へ</text><text x="400" y="450" font-size="18" fill="#526775">変化を打ち消す方向に働くのが負のフィードバック</text>
+</g></svg>
