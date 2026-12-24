@@ -2,7 +2,7 @@
 (() => {
   'use strict';
   const flag = 'data-christmas-2026';
-  const key = 'med2-christmas-gift-2026-seen';
+  const key = 'med2-christmas-gift-2026-fullscreen-seen';
   const start = Date.UTC(2026, 11, 23, 15);
   const end = Date.UTC(2026, 11, 25, 15);
   let badge, dialog, timer;
@@ -46,6 +46,13 @@
     dialog.setAttribute('aria-labelledby', 'christmas-heading');
     dialog.setAttribute('aria-describedby', 'christmas-copy');
     dialog.innerHTML = '<button type="button" class="christmas-close" aria-label="閉じる">×</button><p class="christmas-kicker">DEC 24 – 25 / 2026</p><h2 id="christmas-heading">Merry Christmas!</h2><p id="christmas-copy" class="christmas-copy">今日も勉強、おつかれさま。<br>小さなプレゼントを開けてみてね。</p><button type="button" class="christmas-gift" aria-label="プレゼントを開ける" autofocus><span class="christmas-gift-scene" aria-hidden="true"><span class="christmas-gift-star">✦ ✧ ✦</span><span class="christmas-gift-body"></span><span class="christmas-gift-lid"></span></span><span class="christmas-gift-label">タップして開ける</span></button><p class="christmas-copy christmas-reveal" role="status" hidden>きょうの努力が、未来の自分へのプレゼント。<br>あなたのペースで、ひとつずつ。</p><button type="button" class="christmas-start" hidden>勉強をはじめる</button><button type="button" class="christmas-skip">スキップして勉強へ</button>';
+    const wrapping = document.createElement('div');
+    wrapping.className = 'christmas-wrap';
+    wrapping.setAttribute('aria-hidden', 'true');
+    const stage = document.createElement('div');
+    stage.className = 'christmas-stage';
+    stage.append(...Array.from(dialog.childNodes));
+    dialog.append(wrapping, stage);
     const gift = dialog.querySelector('.christmas-gift');
     const startButton = dialog.querySelector('.christmas-start');
     function dismiss() { if (dialog.open) dialog.close(); }

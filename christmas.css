@@ -108,3 +108,105 @@ html[data-christmas-2026] :is(.home-hero,.subject-header,.lecture-header,main > 
   .christmas-label, .christmas-dialog { display: none !important; }
   html[data-christmas-2026] body { background-image: none; }
 }
+/* Full screen wrapping stage v2. */
+.christmas-dialog {
+  position:fixed;inset:0;width:100%;max-width:none;height:100vh;height:100dvh;max-height:none;
+  margin:0;padding:0;border:0;border-radius:0;overflow:auto;overscroll-behavior:contain;
+  background:#fff9e8;color:#fff9e8;box-shadow:none;isolation:isolate;
+}
+.christmas-dialog::backdrop{background:#113c2d}
+.christmas-wrap{position:absolute;inset:0;overflow:hidden;z-index:-1;pointer-events:none}
+.christmas-wrap::before,.christmas-wrap::after{
+  content:"";position:absolute;top:0;bottom:0;width:50.1%;
+  background:radial-gradient(circle at 0 0,#f4d7a02a,transparent 47%),
+    repeating-linear-gradient(127deg,transparent 0 54px,#f8dfaa09 55px 57px,transparent 58px 106px),
+    linear-gradient(145deg,#225a44,#113c2d);
+  border:0 solid #d9b678;transition:transform .8s cubic-bezier(.76,0,.24,1)
+}
+.christmas-wrap::before{left:0;border-right-width:5px;transform-origin:left}
+.christmas-wrap::after{right:0;border-left-width:5px;transform-origin:right}
+.christmas-dialog[data-opened] .christmas-wrap::before{transform:translateX(-103%) rotate(-4deg)}
+.christmas-dialog[data-opened] .christmas-wrap::after{transform:translateX(103%) rotate(4deg)}
+.christmas-stage{
+  position:relative;min-height:100%;width:100%;display:flex;align-items:center;justify-content:center;flex-direction:column;
+  gap:clamp(.35rem,1.5vh,.9rem);
+  padding:max(1.25rem,env(safe-area-inset-top)) max(1rem,env(safe-area-inset-right)) max(1.25rem,env(safe-area-inset-bottom)) max(1rem,env(safe-area-inset-left));box-sizing:border-box
+}
+.christmas-dialog .christmas-close{
+  position:absolute;right:max(.65rem,env(safe-area-inset-right));top:max(.65rem,env(safe-area-inset-top));width:44px;z-index:3;
+  border:1px solid #f3d8a080;background:#143d2f;color:#fff9e8;font-size:1.4rem
+}
+.christmas-dialog .christmas-kicker{margin:0;color:#f5d591;font-size:.78rem;letter-spacing:.24em}
+.christmas-dialog h2{margin:0;font-size:clamp(1.65rem,5.2vw,3.4rem);line-height:1.12;color:#fff9e8;font-weight:800;letter-spacing:-.025em}
+.christmas-dialog .christmas-copy{margin:0;line-height:1.65;color:#fff4d9;font-size:clamp(.9rem,2.1vw,1.08rem)}
+.christmas-dialog[data-opened] :is(h2,.christmas-copy){color:#174c3a;transition:color .4s .25s}
+.christmas-dialog[data-opened] .christmas-kicker{color:#a63039;transition:color .4s .25s}
+.christmas-gift{
+  display:grid;place-items:center;gap:.4rem;width:min(100%,560px);background:none;border:0;padding:0;color:#fff6dc;font-weight:750;flex:none
+}
+.christmas-gift-label{font-size:clamp(.94rem,2.5vw,1.18rem);font-weight:750;letter-spacing:.05em;background:#143d2f;color:#fff6dc;padding:.5em 1.2em;border-radius:999px;border:1px solid #f3d8a099}
+.christmas-gift-scene{display:block;width:min(70vw,420px);height:clamp(150px,45vw,270px);position:relative;isolation:isolate}
+.christmas-gift-body{
+  left:8%;right:8%;bottom:4%;height:62%;border-radius:5px 5px 15px 15px;
+  background:repeating-linear-gradient(140deg,#0000 0 25px,#fdf1d409 26px 27px,#0000 28px 50px),linear-gradient(135deg,#c4494e,#8b2632);
+  box-shadow:0 18px 35px #051b165e
+}
+.christmas-gift-body::after{inset:0 42%;background:linear-gradient(90deg,#b58736,#ffe1a0,#c69443);transition:transform .48s ease,opacity .48s ease}
+.christmas-gift-lid{
+  left:3%;right:3%;bottom:60%;height:18%;background:linear-gradient(150deg,#d75055,#a42d38);border-radius:6px;
+  box-shadow:0 6px 12px #38101555;transform-origin:90% 90%;transition:transform .68s cubic-bezier(.22,.88,.2,1)
+}
+.christmas-gift-lid::after{inset:0 42%;transition:opacity .35s}
+.christmas-gift-lid::before{
+  top:-75%;width:35%;height:95%;border:clamp(5px,1.8vw,12px) solid #edc578;background:transparent;
+  border-radius:65% 65% 30% 30%;transform:translateX(-50%) rotate(-5deg);transition:transform .5s ease,opacity .5s ease
+}
+.christmas-gift-star{z-index:1;bottom:53%;left:0;right:0;color:#ce9230;font-size:clamp(1.8rem,6vw,3.5rem);opacity:0;transform:translateY(20px) scale(.25)}
+.christmas-dialog[data-opened] .christmas-gift-scene{height:clamp(205px,56vw,340px)}
+.christmas-dialog[data-opened] .christmas-gift-lid{transform:translate(23%,-135%) rotate(24deg);animation:none}
+.christmas-dialog[data-opened] .christmas-gift-lid::before{transform:translateX(-120%) rotate(-28deg) scale(1.3);opacity:0}
+.christmas-dialog[data-opened] .christmas-gift-lid::after{opacity:0}
+.christmas-dialog[data-opened] .christmas-gift-body::after{transform:translateX(350%) rotate(-18deg);opacity:0}
+.christmas-dialog[data-opened] .christmas-gift-star{animation:christmas-full-star .85s .12s ease-out both}
+.christmas-dialog[data-opened] .christmas-gift-label{color:#174c3a;border:0;background:transparent}
+@keyframes christmas-full-star{0%{opacity:0;transform:translateY(30px) scale(.2)}55%{opacity:1;transform:translateY(-35px) scale(1.25)}100%{opacity:1;transform:translateY(-22px) scale(1)}}
+.christmas-dialog .christmas-start{width:min(82%,350px);font-weight:750;margin:0;padding:.75em 1.1em}
+.christmas-dialog .christmas-skip{color:#fff6dc;margin:0;font-size:.9rem}
+.christmas-dialog[data-opened] .christmas-skip{color:#41574e}
+@media(max-height:600px) and (min-width:600px){
+ .christmas-stage{padding:.6rem 1.5rem;gap:.2rem}
+ .christmas-dialog h2{font-size:1.85rem}
+ .christmas-gift-scene{width:min(48vw,270px);height:137px}
+ .christmas-dialog[data-opened] .christmas-gift-scene{height:178px}
+ .christmas-dialog .christmas-copy{font-size:.86rem}
+ .christmas-dialog .christmas-kicker{font-size:.7rem}
+ .christmas-dialog .christmas-start{padding:.35em 1em}
+}
+@media(prefers-reduced-motion:reduce){
+ .christmas-dialog *, .christmas-dialog *::after, .christmas-dialog *::before {animation:none!important;transition:none!important}
+ .christmas-dialog[data-opened] .christmas-gift-star{opacity:1;transform:translateY(-22px) scale(1)}
+}
+/* Keep the final reveal clean: the lid flies away and disappears, not over the greeting. */
+.christmas-dialog{overflow-x:hidden}
+.christmas-dialog:not([data-opened]) :is(h2,.christmas-copy,.christmas-kicker,.christmas-skip){text-shadow:0 1px 3px #113c2d,0 0 9px #113c2d}
+.christmas-dialog[data-opened] .christmas-wrap::before{transform:translateX(-110%)}
+.christmas-dialog[data-opened] .christmas-wrap::after{transform:translateX(110%)}
+.christmas-gift-lid{transition:transform .75s cubic-bezier(.22,.88,.2,1),opacity .4s .25s}
+.christmas-dialog[data-opened] .christmas-gift-lid{transform:translate(25%,-155%) rotate(24deg);opacity:0}
+@media(max-height:430px) and (min-width:600px){
+ .christmas-stage{padding:.25rem 1rem;gap:0}
+ .christmas-dialog h2{font-size:1.45rem}
+ .christmas-gift-scene{width:min(44vw,228px);height:118px}
+ .christmas-dialog[data-opened] .christmas-gift-scene{height:136px}
+ .christmas-gift-label{padding:.2em .7em}
+ .christmas-dialog .christmas-copy{font-size:.8rem}
+ .christmas-dialog .christmas-start,.christmas-dialog .christmas-skip{margin:0;padding:.2em .5em}
+}
+@media(max-height:430px) and (min-width:600px){
+ .christmas-gift-star{font-size:1.5rem;bottom:48%}
+ .christmas-dialog[data-opened] .christmas-gift-star{animation:christmas-compact-star .75s .12s ease-out both}
+ @keyframes christmas-compact-star{0%{opacity:0;transform:translateY(10px) scale(.2)}60%{opacity:1;transform:translateY(-4px) scale(1.1)}100%{opacity:1;transform:none}}
+}
+@media(max-height:430px) and (min-width:600px) and (prefers-reduced-motion:reduce){
+ .christmas-dialog[data-opened] .christmas-gift-star{animation:none!important;transform:none}
+}
