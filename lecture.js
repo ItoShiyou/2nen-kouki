@@ -75,6 +75,7 @@
   function show() {
     const deck=all.get(subject), slide=deck.slides[index]; if(!slide)return;
     document.body.dataset.accent=subject;
+    const courseLabel=byId("lecture-course-label"); if(courseLabel)courseLabel.textContent="2年後期 / "+deck.title;
     stage.replaceChildren(makeSlide(slide));
     jump.value=String(index); byId('lecture-position').textContent=`${index+1} / ${deck.slides.length}`;
     const progress=byId('lecture-progress'); progress.max=deck.slides.length;progress.value=index+1;
@@ -89,7 +90,7 @@
   function controls() {
     const nav=byId('lecture-courses');
     nav.replaceChildren(...['c','a','b','d'].filter(c=>all.has(c)).map(code=>{
-      const b=element('button','',all.get(code).title);b.type='button';b.dataset.accent=code;
+      const b=element('button','menu-item',all.get(code).title);b.type='button';b.dataset.accent=code;
       b.setAttribute('aria-pressed',code===subject?'true':'false');
       b.addEventListener('click',()=>{subject=code;index=0; controls();show();});
       return b;
@@ -101,12 +102,12 @@
     jump.replaceChildren(...options);
     jump.value=String(index);
   }
-  function move(delta) { const next=index+delta; if(next>=0&&next<all.get(subject).slides.length){index=next;show();} }
+  function move(delta) { const next=index+delta; if(next>=0&&next<all.get(subject).slides.length){index=next;show(); if(!document.fullscreenElement&&stage.getBoundingClientRect().top<0)stage.scrollIntoView({block:"start",behavior:"instant"}); } }
   byId('lecture-prev').addEventListener('click',()=>move(-1));
   byId('lecture-next').addEventListener('click',()=>move(1));
   jump.addEventListener('change',()=>{index=Number(jump.value);show();});
   addEventListener('keydown',e=>{
-    if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||/^(INPUT|SELECT|TEXTAREA|SUMMARY)$/.test(e.target.tagName))return;
+    if(document.querySelector('.christmas-dialog[open]')||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||/^(INPUT|SELECT|TEXTAREA|SUMMARY)$/.test(e.target.tagName))return;
     if(e.key==='ArrowLeft'){e.preventDefault();move(-1);} else if(e.key==='ArrowRight'){e.preventDefault();move(1);}
   });
   const fullscreen=byId('lecture-fullscreen');

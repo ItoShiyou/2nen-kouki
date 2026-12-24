@@ -7,17 +7,17 @@
 <meta name="color-scheme" content="light dark">
 <title>講義スライド | 2年後期</title>
 <link rel="stylesheet" href="./style.css?v=ebd993623267">
-<link rel="stylesheet" href="./lecture.css?v=2">
-<script src="./lecture.js?v=2" defer></script>
+<link rel="stylesheet" href="./lecture.css?v=3">
+<script src="./lecture.js?v=3" defer></script>
 <link rel="stylesheet" href="./christmas.css?v=20261224-3">
 <script defer src="./christmas.js?v=20261224-3"></script>
 </head>
 <body class="lecture" data-accent="c">
 <a class="skip-link" href="#slide-stage">スライドへ</a>
-<main class="lecture-page">
-<header class="lecture-header">
-<div><a href="./" class="lecture-back">← 2年後期</a><span class="lecture-divider"> / </span><a href="./guide.html" class="lecture-back">学習ガイド</a></div>
-<h1>講義スライド</h1><p class="lecture-intro">図と実際の写真から、ひとつずつ理解する。各単元の下に要点カード・基礎4択・試験形式への学習ルートがあります。</p>
+<main class="page lecture-page">
+<header class="lecture-header color-surface">
+<div class="lecture-topline"><a href="./" class="lecture-back" aria-label="2年後期へ戻る"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 6l-6 6 6 6"/></svg>2年後期</a><span class="lecture-divider"> / </span><a href="./guide.html" class="lecture-back">学習ガイド</a></div>
+<div class="lecture-header-art" aria-hidden="true"><svg viewBox="0 0 240 170"><circle cx="155" cy="82" r="86" class="art-halo"/><path class="art-fill" d="M30 28c34-7 70-2 91 15 21-17 57-22 91-15v110c-34-7-70-2-91 15-21-17-57-22-91-15z"/><path class="art-line" d="M30 28c34-7 70-2 91 15 21-17 57-22 91-15v110c-34-7-70-2-91 15-21-17-57-22-91-15zM121 43v110M48 53c20-4 44 0 58 8M48 72c20-4 44 0 58 8M137 61c14-8 38-12 58-8M137 80c14-8 38-12 58-8"/></svg></div><div class="lecture-heading"><small id="lecture-course-label" class="course-code">2年後期</small><h1>講義スライド</h1></div><p class="lecture-intro">図と実際の写真から、ひとつずつ理解する。各単元の下に要点カード・基礎4択・試験形式への学習ルートがあります。</p>
 </header>
 <nav class="lecture-courses" aria-label="科目" id="lecture-courses"></nav>
 <section class="lecture-tools" aria-label="スライド操作">
@@ -27,9 +27,9 @@
 <div id="lecture-frame" class="lecture-frame">
  <div id="slide-stage" class="lecture-slide" tabindex="-1" aria-label="現在の講義スライド"></div>
  <div class="lecture-control" aria-label="前後のスライド">
-  <button type="button" id="lecture-prev" aria-label="前のスライド">‹ 前</button>
-  <div class="lecture-position"><span id="lecture-position" role="status" aria-live="polite"></span><progress id="lecture-progress" max="1" value="0"></progress></div>
-  <button type="button" id="lecture-next" aria-label="次のスライド">次へ ›</button><button type="button" id="lecture-exit" aria-label="全画面を終了" hidden>全画面終了</button>
+  <button type="button" id="lecture-prev" class="icon-button lecture-step" aria-label="前のスライド"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 6l-6 6 6 6"/></svg></button>
+  <div class="lecture-position"><small>現在のスライド</small><span id="lecture-position" role="status" aria-live="polite"></span><progress id="lecture-progress" max="1" value="0"></progress></div>
+  <button type="button" id="lecture-next" class="icon-button lecture-step" aria-label="次のスライド"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m10 6 6 6-6 6"/></svg></button><button type="button" id="lecture-exit" aria-label="全画面を終了" hidden>全画面終了</button>
  </div>
 </div>
 <aside id="lecture-more" class="lecture-more"></aside>
