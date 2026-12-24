@@ -1,0 +1,110 @@
+/* 2026 Christmas: all presentation scoped to the short seasonal window. */
+html[data-christmas-2026] {
+  --christmas-green: #174c3a;
+  --christmas-gold: #d6b375;
+  --christmas-red: #a63039;
+  --christmas-paper: #fffaf0;
+}
+html[data-christmas-2026] body {
+  background-image: radial-gradient(ellipse at 12% 0%, #d9eadb 0%, transparent 44%),
+                    radial-gradient(ellipse at 98% 0%, #f2d9cf 0%, transparent 35%);
+  background-repeat: no-repeat;
+}
+html[data-christmas-2026] :is(.home-hero,.subject-header,.lecture-header,main > header.panel) {
+  box-shadow: inset 0 3px 0 var(--christmas-gold), var(--shadow, none);
+}
+.christmas-label {
+  display: inline-flex; align-items: center; gap: .38em;
+  margin-bottom: .45rem; padding: .25em .7em;
+  font-size: .7rem; font-weight: 700; letter-spacing: .12em;
+  color: #fff6dc; background: #174c3a;
+  border: 1px solid #d6b375; border-radius: 999px;
+  line-height: 1.5; pointer-events: none;
+}
+@media (prefers-color-scheme: dark) {
+  html[data-christmas-2026] body {
+    background-image: radial-gradient(ellipse at 12% 0%, #183c2b 0%, transparent 44%),
+                      radial-gradient(ellipse at 98% 0%, #492b31 0%, transparent 35%);
+  }
+}
+.christmas-dialog:not([open]) { display: none; }
+.christmas-dialog {
+  color-scheme: light; box-sizing: border-box;
+  width: min(90vw, 408px); max-height: min(90vh, 630px); max-height: 90dvh;
+  overflow: auto; overscroll-behavior: contain;
+  margin: auto; padding: 1.7rem 1.4rem 1.4rem;
+  color: #143f31; background: #fffaf0;
+  border: 1px solid #d6b375; border-radius: 24px;
+  text-align: center; font: inherit;
+  box-shadow: 0 16px 65px #061b154a;
+}
+.christmas-dialog::backdrop { background: #102920b8; }
+.christmas-dialog .christmas-kicker {
+  margin: .25em 0 .45em; color: #a63039; font-size: .73rem;
+  font-weight: 800; letter-spacing: .2em;
+}
+.christmas-dialog h2 { margin: 0; font-size: 1.5rem; line-height: 1.4; color: #174c3a; }
+.christmas-dialog .christmas-copy { margin: .5rem 0 1rem; line-height: 1.65; color: #41574e; font-size: .9rem; }
+.christmas-dialog button {
+  font: inherit; cursor: pointer; min-height: 44px;
+  border-radius: 13px; touch-action: manipulation;
+}
+.christmas-dialog button:focus-visible { outline: 3px solid #bd842c; outline-offset: 3px; }
+.christmas-dialog .christmas-close {
+  position: absolute; right: .5rem; top: .5rem; width: 44px;
+  border: none; background: transparent; color: #174c3a; font-size: 1.3rem;
+}
+.christmas-gift {
+  display: grid; place-items: center; gap: .45rem; width: 100%; min-height: 165px;
+  border: 0; background: transparent; color: #174c3a; font-weight: 750;
+}
+.christmas-gift-scene { display: block; width: 184px; height: 116px; position: relative; isolation: isolate; }
+.christmas-gift-body {
+  position: absolute; left: 28px; right: 28px; bottom: 6px; height: 75px;
+  border-radius: 4px 4px 12px 12px; background: linear-gradient(135deg,#ba3a42,#852734);
+  box-shadow: 0 10px 20px #772d3829; overflow: hidden;
+}
+.christmas-gift-body::after {
+  content: ''; position: absolute; inset: 0 43%; background: linear-gradient(90deg,#bf9142,#f7d994,#d4a247);
+}
+.christmas-gift-lid {
+  position: absolute; left: 20px; right: 20px; bottom: 68px; height: 24px;
+  background: linear-gradient(150deg,#d45157,#a32b35); border-radius: 5px;
+  box-shadow: 0 3px 8px #772d3833; transform-origin: 85% 90%;
+  z-index: 2;
+}
+.christmas-gift-lid::after {
+  content: ''; position: absolute; inset: 0 44%; background: linear-gradient(90deg,#c5974a,#ffe9ad,#d3a047);
+}
+.christmas-gift-lid::before {
+  content: ''; position: absolute; left: 50%; top: -16px; width: 45px; height: 17px;
+  border: 5px solid #d4a247; border-radius: 65% 65% 28% 28%; transform: translateX(-50%) rotate(-4deg);
+  background: #fffaf0; box-sizing: border-box;
+}
+.christmas-gift-star { position: absolute; bottom: 47px; left: 0; right: 0; color: #d09a35; font-size: 2rem; opacity: 0; }
+.christmas-dialog[data-opened] .christmas-gift-scene { height: 174px; }
+.christmas-dialog[data-opened] .christmas-gift-lid { transform: translate(25px,-34px) rotate(23deg); animation: christmas-open .58s cubic-bezier(.22,.8,.2,1) both; }
+.christmas-dialog[data-opened] .christmas-gift-star { opacity: 1; transform: translateY(-23px); animation: christmas-star .62s ease-out both; }
+@keyframes christmas-open { from { transform: none; } to { transform: translate(25px,-34px) rotate(23deg); } }
+@keyframes christmas-star { from { opacity: 0; transform: translateY(26px) scale(.2); } to { opacity: 1; transform: translateY(-23px) scale(1); } }
+.christmas-dialog .christmas-start {
+  width: 100%; border: 1px solid #174c3a; background: #174c3a; color: #fffaf0;
+  font-weight: 700; margin-top: .5rem; padding: .7em 1em;
+}
+.christmas-dialog .christmas-skip {
+  background: transparent; border: 0; color: #41574e; padding: .55rem;
+  font-size: .85rem; text-decoration: underline; margin-top: .35rem;
+}
+.christmas-dialog [hidden] { display: none !important; }
+@media (max-height: 440px) {
+  .christmas-dialog { padding-top: .6rem; padding-bottom: .5rem; }
+  .christmas-gift { min-height: 130px; }
+  .christmas-dialog .christmas-copy { margin: .2em 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .christmas-dialog *, .christmas-dialog *::after, .christmas-dialog *::before { animation: none !important; transition: none !important; }
+}
+@media print {
+  .christmas-label, .christmas-dialog { display: none !important; }
+  html[data-christmas-2026] body { background-image: none; }
+}
