@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none';">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; manifest-src 'self'; worker-src 'self';">
 <meta name="color-scheme" content="light dark">
 <title>講義スライド | 2年後期</title>
 <link rel="stylesheet" href="./style.css?v=ebd993623267">
@@ -11,12 +11,22 @@
 <script src="./lecture.js?v=3" defer></script>
 <link rel="stylesheet" href="./christmas.css?v=20261224-3">
 <script defer src="./christmas.js?v=20261224-3"></script>
+<meta name="theme-color" content="#f9f7f2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111214" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="2年後期">
+<link rel="stylesheet" href="./pwa.css?v=1">
+<script defer src="./pwa.js?v=1"></script>
+<script defer src="./research-invite.js?v=1"></script>
 </head>
 <body class="lecture" data-accent="c">
 <a class="skip-link" href="#slide-stage">スライドへ</a>
 <main class="page lecture-page">
 <header class="lecture-header color-surface">
-<div class="lecture-topline"><a href="./" class="lecture-back" aria-label="2年後期へ戻る"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 6l-6 6 6 6"/></svg>2年後期</a><span class="lecture-divider"> / </span><a href="./guide.html" class="lecture-back">学習ガイド</a></div>
+<div class="lecture-topline"><a href="./" class="lecture-back" aria-label="2年後期へ戻る"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 6l-6 6 6 6"/></svg>2年後期</a><span class="lecture-divider"> / </span><a href="./guide.html" class="lecture-back">学習ガイド</a><span class="lecture-divider"> / </span><a class="lecture-back" href="./install.html">アプリ追加</a></div>
 <div class="lecture-header-art" aria-hidden="true"><svg viewBox="0 0 240 170"><circle cx="155" cy="82" r="86" class="art-halo"/><path class="art-fill" d="M30 28c34-7 70-2 91 15 21-17 57-22 91-15v110c-34-7-70-2-91 15-21-17-57-22-91-15z"/><path class="art-line" d="M30 28c34-7 70-2 91 15 21-17 57-22 91-15v110c-34-7-70-2-91 15-21-17-57-22-91-15zM121 43v110M48 53c20-4 44 0 58 8M48 72c20-4 44 0 58 8M137 61c14-8 38-12 58-8M137 80c14-8 38-12 58-8"/></svg></div><div class="lecture-heading"><small id="lecture-course-label" class="course-code">2年後期</small><h1>講義スライド</h1></div><p class="lecture-intro">図と実際の写真から、ひとつずつ理解する。各単元の下に要点カード・基礎4択・試験形式への学習ルートがあります。</p>
 </header>
 <nav class="lecture-courses" aria-label="科目" id="lecture-courses"></nav>

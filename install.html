@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'none'">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f9f7f2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111214" media="(prefers-color-scheme: dark)">
+<title>アプリを追加 | 2年後期</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="2年後期">
+<link rel="stylesheet" href="./style.css?v=ebd993623267">
+<link rel="stylesheet" href="./pwa.css?v=1">
+<link rel="stylesheet" href="./install.css?v=1">
+<link rel="stylesheet" href="./christmas.css?v=20261224-3">
+<script defer src="./pwa.js?v=1"></script>
+<script defer src="./install-guide.js?v=1"></script>
+<script defer src="./christmas.js?v=20261224-3"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">本文へ</a>
+<main class="page home-page install-page" id="main">
+  <header class="home-hero color-surface install-hero">
+    <a class="install-back" href="./"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 6l-6 6 6 6"/></svg>2年後期</a>
+    <div class="install-hero-main">
+      <img src="./icons/icon-192.png" alt="" width="88" height="88">
+      <div><h1>ホーム画面に追加</h1><p>アイコンをタップして、アプリのように学習できます。</p></div>
+    </div>
+    <p data-pwa-status hidden class="installed-status"></p>
+    <button type="button" class="pwa-native install-native" data-pwa-native hidden>今すぐアプリを追加</button>
+  </header>
+  <section class="install-card" aria-labelledby="device-heading">
+    <h2 id="device-heading">追加方法</h2>
+    <div class="install-select-row">
+      <label for="device-select">端末・ブラウザ</label>
+      <select id="device-select">
+        <optgroup label="iPhone / iPad">
+          <option value="iphone">iPhone · Safari</option>
+          <option value="ipad">iPad · Safari</option>
+          <option value="ios-chrome">iPhone / iPad · Chrome</option>
+          <option value="ios-other">iPhone / iPad · その他のブラウザ</option>
+        </optgroup>
+        <optgroup label="Android">
+          <option value="android-chrome">Android · Chrome</option>
+          <option value="android-firefox">Android · Firefox</option>
+          <option value="android-other">Android · その他のブラウザ</option>
+        </optgroup>
+        <optgroup label="パソコン">
+          <option value="desktop-chrome">Windows / Mac · Chrome</option>
+          <option value="desktop-edge">Windows / Mac · Edge</option>
+          <option value="mac-safari">Mac · Safari</option>
+          <option value="desktop-firefox">Windows · Firefox</option>
+          <option value="other">その他・アプリ内ブラウザ</option>
+        </optgroup>
+      </select>
+    </div>
+    <div class="install-demo-grid">
+      <div class="install-visual">
+        <div class="demo-topline"><span>操作イメージ</span><span id="demo-device"></span></div>
+        <div id="demo-stage" class="demo-stage" aria-label="アプリ追加操作のデモ"></div>
+        <p class="demo-note">矢印の先をタップ</p>
+      </div>
+      <div class="install-instructions">
+        <div id="demo-progress" class="demo-progress" aria-hidden="true"></div>
+        <div class="demo-text" aria-live="polite" aria-atomic="true">
+          <span class="demo-count" id="demo-count"></span>
+          <h3 id="demo-title"></h3>
+          <p id="demo-description"></p>
+        </div>
+        <ol class="demo-step-list" id="demo-steps"></ol>
+        <div class="demo-controls">
+          <button type="button" class="quiet" id="demo-prev">← 前へ</button>
+          <button type="button" class="primary" id="demo-next">次へ →</button>
+          <button type="button" class="quiet" id="demo-play" aria-pressed="false">デモを再生</button>
+        </div>
+        <p id="demo-support" class="demo-support"></p>
+        <a id="demo-source" class="source-link" href="#" hidden>公式の案内 →</a>
+      </div>
+    </div>
+  </section>
+  <section class="install-card install-details">
+    <h2>追加したあと</h2>
+    <ul><li>いつも使うブラウザとは別のアプリ表示で開けます（対応ブラウザ）。</li><li>教材は最新の内容を使うため、インターネット接続が必要です。</li><li>追加前と追加後で学習記録が共有されない場合があります。利用する端末・ブラウザを揃えると安心です。</li></ul>
+    <a class="install-return" href="./">勉強をはじめる →</a>
+  </section>
+  <noscript>ブラウザの共有メニューまたは設定から、ホーム画面への追加・アプリのインストールを選択してください。</noscript>
+</main>
+</body>
+</html>

@@ -1,0 +1,28 @@
+/* Small install entry points; the existing study layout is unchanged. */
+.pwa-home-row {
+  display:flex; align-items:center; flex-wrap:wrap; gap:.8rem;
+  min-width:0; padding:.75rem 0 1.1rem;
+}
+.pwa-home-row img { width:46px; height:46px; border-radius:12px; flex:none; }
+.pwa-home-copy { display:grid; gap:.12rem; flex:1; min-width:9rem; }
+.pwa-home-copy strong { font-size:.98rem; line-height:1.25; }
+.pwa-home-copy span { color:var(--muted); font-size:.79rem; }
+.pwa-link, .pwa-native { min-height:44px; display:inline-flex; align-items:center; justify-content:center; gap:.35rem; border:1px solid var(--line); border-radius:99px; background:var(--paper); padding:.45rem .82rem; text-decoration:none; color:var(--accent); font-size:.87rem; font-weight:750; white-space:nowrap; }
+.pwa-native { background:var(--face); color:var(--on); border-color:var(--face); }
+.pwa-native[hidden] { display:none; }
+.pwa-toolbar { display:inline-flex; align-items:center; min-height:44px; gap:.35rem; color:var(--ink); background:color-mix(in srgb, #fff 84%, var(--face)); padding:.35rem .65rem; border-radius:99px; font-size:.76rem; font-weight:750; white-space:nowrap; text-decoration:none; margin-left:auto; }
+.pwa-toolbar svg { width:17px; height:17px; flex:none; }
+[data-pwa-standalone] .pwa-home-row,[data-pwa-standalone] .pwa-toolbar { display:none; }
+@media(max-width:360px) {
+  .pwa-toolbar span { font-size:.7rem; }
+  .pwa-toolbar { gap:.2rem; padding-inline:.45rem; }
+}
+@media(display-mode:standalone) {
+  .page { padding-top:max(var(--gutter), env(safe-area-inset-top)); }
+}
+.research-invite[hidden]{display:none}
+.research-invite{position:relative;display:flex;align-items:center;flex-wrap:wrap;gap:.7rem;padding:1rem 2.6rem 1rem 1rem;border:1px solid var(--line);border-radius:20px;background:var(--paper);box-shadow:var(--shadow)}
+.research-invite-icon{flex:none;width:43px;height:43px;display:grid;place-items:center;background:var(--tint);color:var(--accent);border-radius:12px}.research-invite-icon svg{width:32px;height:32px}
+.research-invite-copy{display:grid;gap:.1rem;flex:1;min-width:10rem}.research-invite-copy small,.research-invite-copy span{color:var(--muted);font-size:.74rem}.research-invite-copy strong{font-size:.92rem;line-height:1.3}
+.research-invite a{display:inline-flex;align-items:center;min-height:44px;padding:.4rem .75rem;background:var(--tint);border-radius:99px;font-weight:750;color:var(--accent);font-size:.83rem;text-decoration:none;white-space:nowrap}
+.research-invite-close{position:absolute;top:.35rem;right:.35rem;min-width:38px;min-height:38px;padding:0;border:0;background:transparent;color:var(--muted);font-size:1.25rem;box-shadow:none}

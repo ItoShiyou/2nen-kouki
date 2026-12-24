@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src &#39;none&#39;; script-src &#39;self&#39;; style-src &#39;self&#39;; img-src &#39;self&#39;; base-uri &#39;none&#39;; form-action &#39;none&#39;; object-src &#39;none&#39;; connect-src &#39;none&#39;">
+<meta http-equiv="Content-Security-Policy" content="default-src &#39;none&#39;; script-src &#39;self&#39;; style-src &#39;self&#39;; img-src &#39;self&#39;; base-uri &#39;none&#39;; form-action &#39;none&#39;; object-src &#39;none&#39;; connect-src &#39;none&#39;; manifest-src &#39;self&#39;; worker-src &#39;self&#39;;">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#f9f7f2" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#111214" media="(prefers-color-scheme: dark)">
@@ -13,6 +13,14 @@
 <script defer src="./app.js?v=8b0c4ddee6d7"></script>
 <link rel="stylesheet" href="./christmas.css?v=20261224-3">
 <script defer src="./christmas.js?v=20261224-3"></script>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="2年後期">
+<link rel="stylesheet" href="./pwa.css?v=1">
+<script defer src="./pwa.js?v=1"></script>
+<script defer src="./research-invite.js?v=1"></script>
 </head>
 <body>
 <a class="skip-link" href="#main">本文へ</a>
@@ -26,6 +34,12 @@
       <h2 id="courses-title">科目</h2>
       <a class="source-link" href="./guide.html">学習の順番・最初の90分 →</a>
       <a class="source-link" href="./lecture.html">講義スライド →</a>
+      <div class="pwa-home-row">
+        <img src="./icons/icon-192.png" alt="" width="46" height="46">
+        <div class="pwa-home-copy"><strong>ホーム画面から勉強</strong><span>アプリとして追加できます</span></div>
+        <a class="pwa-link" href="./install.html">追加方法 <span aria-hidden="true">→</span></a>
+        <button type="button" class="pwa-native" data-pwa-native hidden>アプリを追加</button>
+      </div>
       <div class="course-grid"><a class="course-link color-surface" data-accent="a" href="./a/">
         <span class="course-code">2年後期-a</span>
         <h3 id="subject-a">免疫学</h3>
@@ -45,6 +59,12 @@
       </a></div>
     </section>
     <div class="home-tiles" id="home-tiles"></div>
+    <aside class="research-invite" id="research-invite" aria-labelledby="research-invite-title" hidden>
+      <div class="research-invite-icon" aria-hidden="true"><svg viewBox="0 0 36 36"><path d="M8 27c2-9 4-17 8-17 4 0 1 14 6 14 3 0 5-4 7-9M9 27h18M24 10l6 5-6 5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="research-invite-copy"><small>THE Bonjin</small><strong id="research-invite-title">手書き化学式認識の研究に協力</strong><span>18歳以上・匿名・任意（24問）</span></div>
+      <a id="research-invite-link" href="https://chemtex-ink-study.nimble-gem-7195.chatgpt.site/capture/" rel="noopener noreferrer" target="_blank">協力する →</a>
+      <button type="button" class="research-invite-close" id="research-invite-close" aria-label="協力案内を閉じる">×</button>
+    </aside>
   <noscript>演習を使うには JavaScript を有効にしてください。</noscript>
 </main>
 <div id="storage-warning" role="status"></div>
