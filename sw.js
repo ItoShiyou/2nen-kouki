@@ -1,6 +1,6 @@
 /* Fresh online learning content; the only application-managed cached page is the offline notice. */
 const PREFIX = 'med2-2nen-kouki-offline-';
-const CACHE = PREFIX + 'v1';
+const CACHE = PREFIX + 'v2';
 const ROOT = self.registration.scope;
 const OFFLINE = new URL('offline.html', ROOT).href;
 self.addEventListener('install', event => {

@@ -21,6 +21,9 @@
 <link rel="stylesheet" href="./pwa.css?v=1">
 <script defer src="./pwa.js?v=1"></script>
 <script defer src="./research-invite.js?v=1"></script>
+<link rel="stylesheet" href="./planner.css?v=1">
+<script defer src="./planner-keys.js?v=1"></script>
+<script defer src="./planner-view.js?v=1"></script>
 </head>
 <body>
 <a class="skip-link" href="#main">本文へ</a>
@@ -29,6 +32,7 @@
       <h1>2年後期</h1>
       <div id="home-resume"></div>
     </header>
+    <section class="planner-panel" id="planner-home" aria-label="試験・学習計画"></section>
     <div id="daily-slot"></div>
     <section class="courses" aria-labelledby="courses-title">
       <h2 id="courses-title">科目</h2>
@@ -43,18 +47,22 @@
       <div class="course-grid"><a class="course-link color-surface" data-accent="a" href="./a/">
         <span class="course-code">2年後期-a</span>
         <h3 id="subject-a">免疫学</h3>
+        <div class="planner-card-clock" data-planner-exam="a"></div>
         <div class="course-progress" id="progress-a"></div>
       </a><a class="course-link color-surface" data-accent="b" href="./b/">
         <span class="course-code">2年後期-b</span>
         <h3 id="subject-b">統合生理学</h3>
+        <div class="planner-card-clock" data-planner-exam="b"></div>
         <div class="course-progress" id="progress-b"></div>
       </a><a class="course-link color-surface" data-accent="c" href="./c/">
         <span class="course-code">2年後期-c</span>
         <h3 id="subject-c">医科生理学</h3>
+        <div class="planner-card-clock" data-planner-exam="c"></div>
         <div class="course-progress" id="progress-c"></div>
       </a><a class="course-link color-surface" data-accent="d" href="./d/">
         <span class="course-code">2年後期-d</span>
         <h3 id="subject-d">寄生虫学</h3>
+        <div class="planner-card-clock" data-planner-exam="d"></div>
         <div class="course-progress" id="progress-d"></div>
       </a></div>
     </section>

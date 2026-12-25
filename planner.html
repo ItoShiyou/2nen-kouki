@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; connect-src 'none'; manifest-src 'self'; worker-src 'self';">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f9f7f2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111214" media="(prefers-color-scheme: dark)">
+<meta name="referrer" content="no-referrer">
+<title>試験・学習計画 | 2年後期</title>
+<link rel="stylesheet" href="./style.css?v=d5e712fa78ff">
+<link rel="stylesheet" href="./pwa.css?v=1">
+<link rel="stylesheet" href="./planner.css?v=1">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="2年後期">
+<script defer src="./pwa.js?v=1"></script>
+<script defer src="./planner-keys.js?v=1"></script>
+<script defer src="./planner-view.js?v=1"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">本文へ</a>
+<main id="main" class="page planner-page" tabindex="-1">
+<header class="planner-hero color-surface"><a href="./">← 2年後期</a><h1>試験・学習計画</h1><p>本番までの時間と、自分のペースを見える化。</p></header>
+<div id="planner-app" class="planner-section">
+<section id="planner-goals" class="planner-section" aria-labelledby="goal-heading">
+<div class="planner-row"><h2 id="goal-heading">自分の目標</h2></div>
+<div class="planner-controls">
+<label class="field"><span>科目</span><select id="planner-filter"></select></label>
+<button id="goal-add" type="button" class="primary">＋ 目標を追加</button>
+</div>
+<div class="planner-metrics" id="planner-metrics"></div>
+<p id="planner-notice" class="planner-notice" role="status"></p>
+<form id="goal-form" class="planner-form planner-panel" hidden>
+<h3 id="goal-form-title">新しい目標</h3>
+<div class="planner-fields">
+<label class="field"><span>科目</span><select id="goal-subject" required></select></label>
+<label class="field"><span>期限（日本時間・当日23:59まで）</span><input id="goal-due" type="date" required></label>
+</div>
+<label class="field"><span>目標名</span><input id="goal-title" maxlength="100" placeholder="例：腎生理の問題を一周する" required></label>
+<label class="field"><span>進捗の記録方法</span><select id="goal-mode"></select></label>
+<p id="goal-mode-hint" class="planner-muted"></p>
+<label class="field"><span>達成したい量</span><input id="goal-target" type="number" min="0.01" step="0.01" inputmode="decimal" required></label>
+<div class="planner-fields" id="goal-manual">
+<label class="field"><span>単位</span><input id="goal-unit" type="text" maxlength="12" required placeholder="問、枚、時間"></label>
+<label class="field"><span>現在の達成量</span><input id="goal-current" type="number" min="0" max="1000000000" step="0.01" inputmode="decimal" required></label>
+</div>
+<p id="goal-error" role="alert" class="planner-error"></p>
+<div class="planner-actions"><button class="primary" type="submit">保存</button><button type="button" id="goal-cancel" class="quiet">キャンセル</button></div>
+</form>
+<div id="goal-list" class="planner-goals-grid"></div>
+<p class="planner-muted">目標・進捗はこのブラウザに保存されます。他の端末には自動同期されません。演習連携は利用できる4科目の最新の解答履歴を集計します。</p>
+</section>
+<section class="planner-section" aria-labelledby="exam-heading">
+<div class="planner-row"><h2 id="exam-heading">試験まで</h2><small class="planner-muted">2027年・日本時間</small></div>
+<div id="exam-list" class="planner-exams"></div>
+<p class="planner-muted">試験開始時刻までの残り時間を表示。日程変更は大学からの案内を確認してください。</p>
+</section>
+</div>
+<noscript>試験・学習計画を使うには JavaScript を有効にしてください。</noscript>
+</main>
+</body>
+</html>
