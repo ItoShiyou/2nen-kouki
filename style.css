@@ -644,3 +644,21 @@ body.recall-on .recall-hint { display: block; }
 body.recall-on .chip[aria-pressed="true"] { background: var(--face); color: var(--on); opacity: 1; }
 .exam-plan { width: 100%; border-collapse: collapse; margin-block: .6rem; font-size: .95rem; }
 .exam-plan :is(th, td) { padding: .55rem .35rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; line-height: 1.45; }
+
+/* Retest cards retain the original design language without altering the first four card layout. */
+[data-accent="e"] { --face:#9750ae;--on:#fff;--ink:#35133d;--accent:#75378c;--tint:#f5e6fa; }
+[data-accent="f"] { --face:#315eaa;--on:#fff;--ink:#132447;--accent:#274c8a;--tint:#e6edfc; }
+[data-accent="g"] { --face:#b45a33;--on:#fff;--ink:#351b0d;--accent:#94441f;--tint:#f8e4d9; }
+[data-accent="h"] { --face:#47763d;--on:#fff;--ink:#17350f;--accent:#3b6531;--tint:#e2f0dc; }
+@media(prefers-color-scheme:dark){
+[data-accent="e"]{--accent:#deb4f5;--tint:#38243f}
+[data-accent="f"]{--accent:#b1c7ff;--tint:#253452}
+[data-accent="g"]{--accent:#ffc7a5;--tint:#482e24}
+[data-accent="h"]{--accent:#c2e9b1;--tint:#263e23}
+}
+.retest-heading {margin-top:1.7rem}
+.retest-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem}
+.retest-grid .course-link {min-height:10.5rem;display:grid;grid-template-rows:auto auto 1fr}
+.retest-grid .subject-art {width:11rem;top:12%;right:-1.5rem;opacity:.48}
+@media(max-width:430px){.retest-grid .course-link{min-height:11.5rem;padding:.9rem}.retest-grid .subject-art{width:8rem;right:-1rem}.retest-grid .course-progress{font-size:.78rem}.retest-grid h3{font-size:1.15rem}.retest-grid .ring{width:2.65rem;height:2.65rem}}
+.subject-switch nav{max-height:min(66vh,29rem);overflow:auto;overscroll-behavior:contain}

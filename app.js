@@ -166,7 +166,11 @@ function escapeText(value) {
     a: '<circle cx="154" cy="117" r="88" class="art-halo"/><path d="M126 207v-76L59 64l24-24 65 64 64-64 24 24-66 67v76z" class="art-fill"/><path d="M126 207v-76L59 64l24-24 65 64 64-64 24 24-66 67v76M104 103L72 71m120 32 33-32M126 156h44m-44 24h44" class="art-line"/><path d="M32 57V37m-10 10h20m216 134v-24m-12 12h24" class="art-line"/><circle cx="222" cy="134" r="7" class="art-fill"/><circle cx="79" cy="145" r="10" class="art-line"/>',
     b: '<circle cx="170" cy="120" r="96" class="art-halo"/><path d="M37 152c46 0 50-14 63-14 22 0 21 14 36 14 33 0 30-90 53-90 26 0 25 111 55 111 14 0 21-21 47-21v43H37z" class="art-fill"/><path d="M40 73v122h249M41 151h248m-213 43V70m43 123V70m44 123V70m44 123V70m44 123V70" class="art-grid"/><path d="M37 152c46 0 50-14 63-14 22 0 21 14 36 14 33 0 30-90 53-90 26 0 25 111 55 111 14 0 21-21 47-21" class="art-line"/><circle cx="189" cy="62" r="9" class="art-dot"/>',
     c: '<circle cx="171" cy="110" r="96" class="art-halo"/><path d="M168 197C145 174 62 127 62 76c0-46 61-63 106-17 45-46 106-29 106 17 0 51-83 98-106 121z" class="art-fill"/><path d="M168 197C145 174 62 127 62 76c0-46 61-63 106-17 45-46 106-29 106 17 0 51-83 98-106 121zM38 112h83l16-24 18 47 26-68 16 45h89" class="art-line"/><path d="M245 155v28m-14-14h28M46 47v22M35 58h22" class="art-line"/><circle cx="95" cy="174" r="7" class="art-dot"/>',
-    d: '<circle cx="169" cy="114" r="95" class="art-halo"/><g transform="rotate(29 177 115)"><ellipse cx="177" cy="115" rx="64" ry="92" class="art-fill"/><ellipse cx="177" cy="115" rx="64" ry="92" class="art-line"/><ellipse cx="177" cy="115" rx="49" ry="74" class="art-grid"/><path d="M155 63c-40 29 14 50 35 25 27-32 43 24 10 35-20 6-42-15-55 4-9 17 10 36 34 27 17-7 29 0 21 14" class="art-line"/></g><ellipse cx="69" cy="144" rx="23" ry="34" transform="rotate(28 69 144)" class="art-grid"/><path d="M268 112v24m-12-12h24" class="art-line"/><circle cx="244" cy="195" r="7" class="art-dot"/>'
+    d: '<circle cx="169" cy="114" r="95" class="art-halo"/><g transform="rotate(29 177 115)"><ellipse cx="177" cy="115" rx="64" ry="92" class="art-fill"/><ellipse cx="177" cy="115" rx="64" ry="92" class="art-line"/><ellipse cx="177" cy="115" rx="49" ry="74" class="art-grid"/><path d="M155 63c-40 29 14 50 35 25 27-32 43 24 10 35-20 6-42-15-55 4-9 17 10 36 34 27 17-7 29 0 21 14" class="art-line"/></g><ellipse cx="69" cy="144" rx="23" ry="34" transform="rotate(28 69 144)" class="art-grid"/><path d="M268 112v24m-12-12h24" class="art-line"/><circle cx="244" cy="195" r="7" class="art-dot"/>',
+    e: '<circle cx="155" cy="115" r="85" class="art-halo"/><g class="art-line"><rect x="65" y="50" width="120" height="145" rx="18"/><path d="M75 90h100M75 130h100M75 170h100"/></g><g class="art-fill"><circle cx="100" cy="70" r="12"/><circle cx="150" cy="110" r="13"/><circle cx="110" cy="150" r="12"/></g>',
+    f: '<circle cx="160" cy="115" r="90" class="art-halo"/><path d="M70 115l45-72h83l43 72-43 72h-83zM115 43l43 72-43 72m43-72h83" class="art-line"/><circle cx="158" cy="115" r="18" class="art-fill"/>',
+    g: '<circle cx="164" cy="115" r="92" class="art-halo"/><circle cx="161" cy="55" r="24" class="art-line"/><path d="M161 79v70m-48-45 48-18 48 18m-48 45-32 50m32-50 32 50M133 110h56m-52 20h48" class="art-line"/>',
+    h: '<circle cx="164" cy="113" r="90" class="art-halo"/><path d="M87 48c130 0 130 132 0 132M239 48c-130 0-130 132 0 132M111 65h104M125 90h76M125 138h76M111 163h104" class="art-line"/><circle cx="87" cy="48" r="8" class="art-dot"/>'
   };
 
   function art(code) {
@@ -569,7 +573,7 @@ function escapeText(value) {
       ? '医科生理学は公開アプリ内に本試験の過去問セットがないため、予想問題へ進み、別途手元の過去問も確認する。'
       : subject === 'a'
       ? '対応する章の問題集へ。記述も別途練習する。'
-      : '過去問・問題集は年度・形式別。今回の単元に関係する問題から取り組む。';
+      : /^[e-h]$/.test(subject) ? '掲載はオリジナルの基礎・予想問題。学内の試験範囲や過去問は別途確認する。' : '過去問・問題集は年度・形式別。今回の単元に関係する問題から取り組む。';
     const instruction = stage === 'quiz-result'
       ? (score >= 0.8 ? 'この単元の基礎問題全体で8割以上正解済み。次は試験形式の演習で不足を見つけよう。' : 'この単元の基礎問題全体で正解済みが8割未満。未演習の問題も解き、分からなかった仕組みをカードに戻って確認しよう。')
       : 'スライド→要点カード→単元別4択→試験形式の順。基本問題を資料なしで8割程度解けることが次の目安。';
@@ -641,7 +645,7 @@ function escapeText(value) {
     const idsForChapter = subject === 'a' && group === 'past' && selectedUnit
       ? chapterGroups[flowUnit]?.map(n => 'a-ch' + String(n).padStart(2, '0')) : null;
     const scoped = selectedUnit && group === 'quiz' ? allSets.filter(set => set.title === selectedUnit.title)
-      : idsForChapter ? allSets.filter(set => idsForChapter.includes(set.id)) : allSets;
+      : idsForChapter ? allSets.filter(set => idsForChapter.includes(set.id)) : selectedUnit && /^[e-h]$/.test(subject) && group === 'practice' ? allSets.map(set => ({...set, items:set.items.filter(q=>q.unit===selectedUnit.title)})).filter(set=>set.items.length) : allSets;
     const sets = scoped.length ? scoped : allSets;
     const message = el('p', '', 'inline-message');
     message.setAttribute('role', 'status');

@@ -10,7 +10,10 @@
     {id:'anatomy', name:'解剖学', date:'2027-02-09T13:00:00+09:00'},
     {id:'medical-biochem', name:'医科生化学', date:'2027-02-16T13:00:00+09:00'}
   ];
-  const subject = document.body.dataset.subject;
+  const courseByExam = {histology:'e',biochem:'f',anatomy:'g','medical-biochem':'h'};
+  const examByCourse = Object.fromEntries(Object.entries(courseByExam).map(([id,code])=>[code,id]));
+  const codeFor = id => courseByExam[id] || id;
+  const subject = examByCourse[document.body.dataset.subject] || document.body.dataset.subject;
   const ROOT = new URL('./', document.currentScript.src);
   const KEY = '2nen-kouki:planner:v1';
   const fmt = new Intl.DateTimeFormat('ja-JP', {timeZone:'Asia/Tokyo', month:'numeric', day:'numeric', weekday:'short',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
@@ -21,7 +24,7 @@
   const box = (tag, cls, ...children) => {const n=el(tag,undefined,cls);n.append(...children);return n;};
   const getExam = id => EXAMS.find(e=>e.id===id);
   const plannerUrl = id => new URL('planner.html'+(id?'?subject='+encodeURIComponent(id):''), ROOT).href;
-  const courseUrl = id => new URL(id+'/', ROOT).href;
+  const courseUrl = id => new URL(codeFor(id)+'/', ROOT).href;
   const duration = (ms, ended='試験時刻を経過') => {
     if(ms<=0)return ended;
     const minutes=Math.ceil(ms/60000), hours=Math.floor(minutes/60);
@@ -29,7 +32,7 @@
   };
   const deadline = date => Date.parse(date+'T23:59:59+09:00');
   const validDate = d => /^\d{4}-\d{2}-\d{2}$/.test(d) && Number.isFinite(deadline(d)) && new Date(deadline(d)+9*3600000).toISOString().slice(0,10)===d;
-  const auto = id=>/^[abcd]$/.test(id);
+  const auto = id=>/^[a-h]$/.test(codeFor(id));
   const available = typeof window.Med2PlannerKeys === 'object' ? window.Med2PlannerKeys : {};
   let lastStateError = false;
   function readGoals() {
@@ -49,8 +52,8 @@
   }
   function metrics(id) {
     try {
-      const state=JSON.parse(localStorage.getItem('2nen-kouki:'+id+':study')||'{}');
-      const keys=available[id];
+      const state=JSON.parse(localStorage.getItem('2nen-kouki:'+codeFor(id)+':study')||'{}');
+      const keys=available[codeFor(id)];
       if(!Array.isArray(keys))return null;
       const answers=keys.map(key=>state.results?.[key]).filter(result=>typeof result?.correct==='boolean');
       return {total:keys.length,answered:answers.length,correct:answers.filter(a=>a.correct).length};
@@ -228,7 +231,7 @@
         const card=box('article','planner-exam-card',box('div','planner-row',el('h3',e.name),el('span',fmt.format(new Date(e.date)),'planner-muted')),
           box('div','planner-exam-time',examClock(e),detail),m?box('div','planner-exam-study',el('small','演習済み '+m.answered+' / '+m.total+'問'),bar(m.answered,m.total,e.name+'演習済み')):el('small',auto(e.id)?'演習履歴を取得できません':'目標のみ管理できます。','planner-muted'),
           box('div','planner-row',sel, ...(auto(e.id)?[link('演習へ →',courseUrl(e.id),'planner-link')]:[])));
-        if(auto(e.id))card.dataset.accent=e.id;return card;
+        if(auto(e.id))card.dataset.accent=codeFor(e.id);return card;
       }));
       refreshClocks();
     }

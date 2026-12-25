@@ -62,14 +62,14 @@
     route.append(element('h2','',slide.unit+'｜学習の進め方'),
       element('p','', '① スライド '+position+' / '+unitSlides.length+'枚。図を見ずに要点を説明できるか、下の理解チェックで確かめよう。'));
     const options=element('div','lecture-route-options');
-    const exam=subject==='c'?'practice':'past';
-    for(const [group,label] of [['lessons','② 要点カード'],['quiz','③ 基礎4択'],[exam,subject==='c'?'④ 予想問題':'④ 過去問・問題集']]) {
+    const exam=/[ce-h]/.test(subject)?'practice':'past';
+    for(const [group,label] of [['lessons','② 要点カード'],['quiz','③ 基礎4択'],[exam,/[ce-h]/.test(subject)?'④ 予想問題':'④ 過去問・問題集']]) {
       const a=element('a','lecture-route-link',label);
       a.href='./'+subject+'/?'+new URLSearchParams({group,unit:slide.unit});
       options.append(a);
     }
     route.append(options,element('p','', 'この単元のスライドとカードを確認したら、資料なしで基礎4択を8割程度解けることを目安に④へ。全科目のスライドを終える必要はありません。'),
-      element('p','lecture-route-note',subject==='c'?'医科生理学の本試過去問は手元の資料で別途確認。掲載は予想問題です。':'④で不足する知識を補い、記述も練習しましょう。'));
+      element('p','lecture-route-note',/[ce-h]/.test(subject)?'掲載はオリジナル予想問題です。過去問は手元の資料で別途確認。':'④で不足する知識を補い、記述も練習しましょう。'));
     return route;
   }
   function show() {
@@ -89,7 +89,7 @@
   }
   function controls() {
     const nav=byId('lecture-courses');
-    nav.replaceChildren(...['c','a','b','d'].filter(c=>all.has(c)).map(code=>{
+    nav.replaceChildren(...['c','a','b','d','e','f','g','h'].filter(c=>all.has(c)).map(code=>{
       const b=element('button','menu-item',all.get(code).title);b.type='button';b.dataset.accent=code;
       b.setAttribute('aria-pressed',code===subject?'true':'false');
       b.addEventListener('click',()=>{subject=code;index=0; controls();show();});

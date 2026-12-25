@@ -168,3 +168,5 @@ body.lecture { background:var(--page); background-image:none; }
  .lecture-position { column-gap:.3rem; }
  .lecture-position small { font-size:.68rem; }
 }
+
+.lecture-courses{flex-wrap:wrap!important;border-radius:1.35rem!important;max-width:100%;}
