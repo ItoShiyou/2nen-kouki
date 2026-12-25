@@ -206,6 +206,79 @@ function escapeText(value) {
       el('span', correct ? '正解' : '不正解'));
   }
 
+  // Split at sentence ends, but not inside parentheses.
+  function sentences(text) {
+    const parts = [];
+    let depth = 0;
+    let start = 0;
+    [...text].reduce((at, char) => {
+      if ('（(「'.includes(char)) depth++;
+      else if ('）)」'.includes(char)) depth = Math.max(0, depth - 1);
+      const end = at + char.length;
+      if (char === '。' && !depth) {
+        parts.push(text.slice(start, end));
+        start = end;
+      }
+      return end;
+    }, 0);
+    if (start < text.length) parts.push(text.slice(start));
+    // Keep a short "this is called ..." sentence with the one it refers to.
+    return parts.reduce((lines, part) => {
+      if (lines.length && part.length < 22 && /^(?:これ|この)/u.test(part)) lines[lines.length - 1] += part;
+      else lines.push(part);
+      return lines;
+    }, []);
+  }
+
+  function cardText(card) {
+    const [lead, ...rest] = sentences(card.body);
+    return [el('p', lead, 'card-lead'), ...rest.map(text => el('p', text, 'card-sentence'))];
+  }
+
+  function cardFlow(points) {
+    const chains = points.flatMap(point => point.includes('→') ? point.split('／') : [point]);
+    const blocks = [];
+    let list;
+    for (const point of chains) {
+      if (!point.includes('→')) {
+        const pair = point.match(/^([^：＝]{1,28})[：＝](.+)$/u);
+        if (!list) blocks.push(list = el('ul', undefined, 'card-points'));
+        list.append(pair ? region('li', '', el('strong', pair[1]), el('span', pair[2])) : el('li', point));
+        continue;
+      }
+      list = undefined;
+      const [, label, chain] = point.match(/^(?:([^：→]{1,20})：)?(.+)$/su);
+      const steps = region('ol', 'flow-steps', ...chain.split('→').map(step => el('li', step.trim())));
+      blocks.push(label ? region('div', 'flow-group', el('strong', label), steps) : steps);
+    }
+    return blocks;
+  }
+
+  function selfCheck(check) {
+    const box = region('details', 'self-check',
+      region('summary', '', el('span', '説明してみよう', 'check-label'), el('span', check.q)));
+    box.append(el('p', check.a));
+    return box;
+  }
+
+  // Shown after a fill-in answer: the completed sentence, then the matching card.
+  function understanding(q) {
+    if (q.type !== 'cloze') return [];
+    const blocks = [];
+    const parts = q.stem.split(/([（(][ 　]+[）)])/gu);
+    if ((parts.length - 1) / 2 === q.answers.length) {
+      blocks.push(region('div', 'completed', el('small', '文で確認'), region('p', '',
+        ...parts.map((part, i) => i % 2 ? el('strong', q.answers[(i - 1) / 2][0]) : part))));
+    }
+    const card = q.card && data.lessons?.[q.card[0]]?.cards[q.card[1]];
+    if (card) {
+      blocks.push(region('details', 'related-card',
+        region('summary', '', el('span', '関連する要点', 'check-label'), el('span', card.title.replace(/^入門\d+｜/u, ''))),
+        ...cardText(card), ...(card.contrast ? [el('p', card.contrast, 'card-note')] : [])));
+    }
+    return blocks;
+  }
+
   function feedback(q, entry, correct, review = false, heading = 'h2') {
     const box = region('section', 'feedback ' + (correct ? 'correct' : 'incorrect'));
     if (heading) box.append(verdictHeading(correct, review ? 'h3' : heading));
@@ -219,6 +292,7 @@ function escapeText(value) {
       box.append(el('p', q.model, 'preserve'));
     }
     if (q.explanation) box.append(el('p', q.explanation, 'preserve'));
+    box.append(...understanding(q));
     return box;
   }
 
@@ -483,6 +557,10 @@ function escapeText(value) {
     return sections.includes('past') ? 'past' : sections.includes('practice') ? 'practice' : 'mock';
   }
 
+  // Recommended study order. Data keeps its original order so saved progress stays valid.
+  const unitOrder = data.order ?? data.lessons?.map((_, i) => i) ?? [];
+  const orderOf = title => unitOrder.findIndex(i => data.lessons[i].title === title);
+
   function unitFlow(unit, stage, score) {
     const lecture = '../lecture.html?' + new URLSearchParams({subject, unit: unit.title});
     const exam = examMode();
@@ -495,16 +573,16 @@ function escapeText(value) {
     const instruction = stage === 'quiz-result'
       ? (score >= 0.8 ? 'この単元の基礎問題全体で8割以上正解済み。次は試験形式の演習で不足を見つけよう。' : 'この単元の基礎問題全体で正解済みが8割未満。未演習の問題も解き、分からなかった仕組みをカードに戻って確認しよう。')
       : 'スライド→要点カード→単元別4択→試験形式の順。基本問題を資料なしで8割程度解けることが次の目安。';
-    return region('aside', 'lesson-card study-flow',
-      el('h3', 'この単元の学習ルート'),
-      el('p', instruction),
-      region('div', 'actions',
-        flowLink('① 図解スライド', lecture),
-        flowLink('② 要点カード', unitURL('lessons', unit)),
-        flowLink('③ 基礎4択', unitURL('quiz', unit)),
-        flowLink('④ ' + examLabel, unitURL(exam, unit))),
+    const links = unit.noDrill
+      ? [['鑑別ナビ', unitURL('parasites', unit)], [examLabel, unitURL(exam, unit)]]
+      : [['図解スライド', lecture], ['要点カード', unitURL('lessons', unit)],
+        ['基礎4択', unitURL('quiz', unit)], [examLabel, unitURL(exam, unit)]];
+    const body = [el('p', unit.noDrill ? 'カードで組合せと理由をつかんだら、鑑別ナビで比べ、過去問で確かめよう。' : instruction),
+      region('div', 'route-links', ...links.map(([label, href], i) => flowLink('①②③④'[i] + ' ' + label, href))),
       el('p', examNote, 'muted'),
-      el('p', '8割は学習の目安であり、本試験の得点を保証するものではありません。', 'muted'));
+      el('p', '8割は学習の目安であり、本試験の得点を保証するものではありません。', 'muted')];
+    if (stage === 'cards-top') return region('details', 'lesson-card study-flow', el('summary', 'この単元の学習ルート'), ...body);
+    return region('aside', 'lesson-card study-flow', el('h3', stage === 'cards' ? '次にすること' : 'この単元の学習ルート'), ...body);
   }
 
   function menu() {
@@ -556,6 +634,7 @@ function escapeText(value) {
     lastProgress = undefined;
     subjectProgress();
     const allSets = data.groups[group].filter(set => set.items.length);
+    if (group === 'quiz' && data.order) allSets.sort((a, b) => orderOf(a.title) - orderOf(b.title));
     const selectedUnit = data.lessons?.[flowUnit];
     // Immunology's question bank spans chapters; other past-question groups are year/form based.
     const chapterGroups = [[1],[2],[3],[4,5],[6,7],[8],[9],[10],[11],[12],[13]];
@@ -745,6 +824,7 @@ function escapeText(value) {
   function model(q, entry, key, label, answer) {
     const box = region('section', 'feedback', el('h2', label), el('p', answer, 'preserve'));
     if (q.explanation) box.append(el('p', q.explanation, 'preserve'));
+    box.append(...understanding(q));
     if (q.checks?.length) {
       const list = region('fieldset', 'checks', el('legend', '採点の要点'));
       for (const [i, text] of q.checks.entries()) {
@@ -1033,23 +1113,29 @@ function escapeText(value) {
     stopCardTracker();
     document.body.dataset.mode = '';
     if (lessonIndex < 0) {
-      const items = data.lessons.map((unit, i) => {
+      const items = unitOrder.map((i, place) => {
+        const unit = data.lessons[i];
         const done = unit.cards.filter(card => state.cards[i + ':' + card.title]).length;
         const control = button('', () => {
           lessonIndex = i;
           focusHeading(lessons());
         }, 'set-row unit-choice');
         control.append(ring(done, unit.cards.length, '確認済み', done === unit.cards.length),
-          region('span', 'set-info', el('strong', unit.title), el('span', done + ' / ' + unit.cards.length + '枚', 'muted')),
+          region('span', 'set-info', el('strong', (place + 1) + '. ' + unit.title),
+            ...(unit.summary ? [el('span', unit.summary, 'unit-summary')] : []),
+            el('span', done + ' / ' + unit.cards.length + '枚', 'muted')),
           icon('right'));
         return control;
       });
       const refs = sources(data.refs);
-      return panel('要点カード', region('div', 'unit-list', ...items), ...[refs].filter(Boolean));
+      return panel('要点カード', el('p', '上から順に進めると、前の単元が次の土台になります。', 'muted'),
+        region('div', 'unit-list', ...items), ...[refs].filter(Boolean));
     }
     const unit = data.lessons[lessonIndex];
+    const recallParts = [];
+    const jumps = [];
     const cards = unit.cards.map(card => {
-      const body = [el('p', card.body, 'preserve')];
+      const body = cardText(card);
       if (card.image) {
         const image = el('img');
         image.alt = card.artAlt ?? card.title;
@@ -1067,8 +1153,16 @@ function escapeText(value) {
         visual.innerHTML = renderCardVisual(card.visual);
         body.push(visual);
       }
-      if (card.flow) body.push(region('ul', 'card-points', ...card.flow.map(point => el('li', point))));
-      if (card.contrast) body.push(el('p', card.contrast, 'card-note preserve'));
+      if (card.flow) body.push(...cardFlow(card.flow));
+      if (card.contrast) body.push(region('div', 'card-note', el('small', '押さえるポイント'), el('p', card.contrast, 'preserve')));
+      if (card.myth) body.push(region('div', 'card-note card-myth', el('small', 'よくある誤解'), el('p', card.myth)));
+      const content = region('div', 'card-body', ...body);
+      const show = button('内容を見る', () => {
+        content.hidden = false;
+        show.hidden = true;
+      }, 'recall-button');
+      show.hidden = true;
+      recallParts.push({content, show});
       const key = lessonIndex + ':' + card.title;
       const check = el('input');
       check.type = 'checkbox';
@@ -1076,9 +1170,33 @@ function escapeText(value) {
       check.onchange = () => {
         save('cards', key, check.checked);
       };
-      return region('article', 'lesson-card', el('h3', card.title), ...body,
+      const article = region('article', 'lesson-card', el('h3', card.title),
+        el('p', '何も見ずに、このカードの内容を声に出して説明してみよう。', 'recall-hint'), show, content,
+        ...(card.check ? [selfCheck(card.check)] : []),
         region('label', 'check-row', check, el('span', '確認済み')));
+      const jump = button(card.title, () => {
+        overview.open = false;
+        article.scrollIntoView({block: 'start'});
+      }, 'jump-link');
+      const mark = () => jump.classList.toggle('done', check.checked);
+      check.addEventListener('change', mark);
+      mark();
+      jumps.push(jump);
+      return article;
     });
+    const overview = region('details', 'lesson-card card-overview', el('summary', 'カード一覧（' + cards.length + '枚）'),
+      region('ol', '', ...jumps.map(jump => region('li', '', jump))));
+    const recall = button('説明を隠して思い出す', () => {
+      const on = recall.getAttribute('aria-pressed') !== 'true';
+      recall.setAttribute('aria-pressed', on);
+      document.body.classList.toggle('recall-on', on);
+      for (const {content, show} of recallParts) {
+        content.hidden = on;
+        show.hidden = !on;
+      }
+    }, 'chip');
+    recall.setAttribute('aria-pressed', false);
+    document.body.classList.remove('recall-on');
     const refs = sources(unit.refs, unit.source);
     const position = el('span', '1 / ' + cards.length + '枚', 'card-position');
     position.setAttribute('role', 'status');
@@ -1125,7 +1243,7 @@ function escapeText(value) {
       flowUnit = -1;
       lessonIndex = -1;
       focusHeading(lessons());
-    }, 'quiet'), ...[unit.summary && el('p', unit.summary), refs].filter(Boolean), unitFlow(unit, 'cards'), ...cards, unitFlow(unit, 'cards'), bar);
+    }, 'quiet'), ...[unit.summary && el('p', unit.summary), recall].filter(Boolean), overview, unitFlow(unit, 'cards-top'), ...cards, unitFlow(unit, 'cards'), ...[refs].filter(Boolean), bar);
     document.body.dataset.mode = 'lesson';
     syncPosition();
     if (typeof window.addEventListener === 'function' && typeof window.requestAnimationFrame === 'function') {

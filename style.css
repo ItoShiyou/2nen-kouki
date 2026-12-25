@@ -600,3 +600,47 @@ body[data-mode="lesson"] .lesson-card[data-card-number] { scroll-margin-top: .75
   .card-position-bar { bottom:calc(8rem + env(safe-area-inset-bottom)); }
   body[data-mode="lesson"] .subject-page { padding-bottom:calc(15rem + env(safe-area-inset-bottom)); }
 }
+
+/* Cards: one key sentence first, then short lines, relations and a question to answer aloud. */
+.lesson-card p.card-lead { font-size: 1.08rem; font-weight: 700; line-height: 1.6; margin: 0 0 .7rem; padding-left: .75rem; border-left: 4px solid var(--face); }
+.card-sentence { margin: 0 0 .5rem; line-height: 1.75; }
+.card-points { list-style: none; margin: .8rem 0; padding: 0; display: grid; gap: .4rem; }
+.card-points li { display: grid; gap: .1rem; padding: .55rem .8rem; background: var(--soft); border-radius: 14px; line-height: 1.5; }
+.card-points strong { color: var(--accent); }
+.flow-steps { list-style: none; counter-reset: step; margin: .8rem 0; padding: 0; }
+.flow-steps li { counter-increment: step; position: relative; display: grid; grid-template-columns: 1.7rem minmax(0, 1fr); gap: .6rem; align-items: center; padding: .55rem .75rem; background: var(--soft); border-radius: 14px; line-height: 1.45; font-weight: 600; }
+.flow-steps li::before { content: counter(step); display: grid; place-items: center; width: 1.7rem; height: 1.7rem; border-radius: 50%; background: var(--face); color: var(--on); font: 800 .85rem var(--numbers); }
+.flow-steps li + li { margin-top: 1.15rem; }
+.flow-steps li + li::after { content: "↓"; position: absolute; top: -1.2rem; left: 1.3rem; color: var(--muted); line-height: 1.2; }
+.flow-group { margin: .8rem 0; }
+.flow-group .flow-steps { margin-top: .4rem; }
+.card-note small, .completed small { display: block; margin-bottom: .15rem; font-weight: 800; font-size: .8rem; }
+.card-note p, .completed p { margin: 0; line-height: 1.65; }
+.card-note small { color: var(--accent); }
+.card-myth { background: var(--wrong-bg); color: var(--wrong); }
+.card-myth small { color: inherit; }
+.self-check, .related-card { margin-top: .8rem; padding: .2rem .9rem; border: 2px solid var(--line); border-radius: 16px; background: var(--paper); color: var(--text); }
+.self-check > summary, .related-card > summary { min-height: 44px; padding: .6rem 0; cursor: pointer; font-weight: 700; line-height: 1.5; }
+.self-check > p { margin: 0 0 .7rem; padding: .6rem .8rem; border-radius: 12px; background: var(--right-bg); color: var(--right); line-height: 1.65; }
+.check-label { display: inline-block; margin-right: .5rem; padding: .05rem .55rem; border-radius: 99px; background: var(--tint); color: var(--accent); font-size: .78rem; font-weight: 800; }
+.related-card p.card-lead { font-size: 1rem; }
+.related-card .card-note { margin-bottom: .8rem; }
+.completed { margin-top: .8rem; padding: .7rem .9rem; border-radius: 16px; background: var(--paper); color: var(--text); }
+.completed strong { color: var(--accent); text-decoration: underline; text-underline-offset: .2em; }
+.card-overview > summary, details.study-flow > summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 750; }
+.card-overview > summary::before, details.study-flow > summary::before { content: "▸"; margin-right: .5rem; color: var(--accent); }
+.card-overview[open] > summary::before, details.study-flow[open] > summary::before { content: "▾"; }
+.card-overview, details.study-flow { padding-block: .3rem; }
+.card-overview ol { margin: 0 0 .6rem; padding-left: 1.6rem; }
+.jump-link { width: 100%; min-height: 44px; padding: .3rem .4rem; background: none; box-shadow: none; text-align: left; justify-content: flex-start; font-weight: 600; line-height: 1.4; }
+.jump-link.done::after { content: " ✓"; color: var(--right-solid); font-weight: 800; }
+.route-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; margin-block: .7rem; }
+.route-links a { display: grid; place-items: center; min-height: 48px; padding: .4rem; border-radius: 14px; background: var(--tint); color: var(--accent); font-weight: 750; text-align: center; text-decoration: none; }
+.unit-summary { font-size: .88rem; line-height: 1.45; font-weight: 500; }
+.recall-hint { display: none; margin: 0 0 .7rem; color: var(--muted); }
+body.recall-on .recall-hint { display: block; }
+.lesson-card .recall-button { width: 100%; min-height: 48px; border: 2px dashed var(--accent); border-radius: 16px; background: var(--tint); color: var(--accent); font-weight: 750; }
+.lesson-card .recall-button[hidden] { display: none; }
+body.recall-on .chip[aria-pressed="true"] { background: var(--face); color: var(--on); opacity: 1; }
+.exam-plan { width: 100%; border-collapse: collapse; margin-block: .6rem; font-size: .95rem; }
+.exam-plan :is(th, td) { padding: .55rem .35rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; line-height: 1.45; }
