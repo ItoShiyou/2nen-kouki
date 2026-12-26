@@ -557,7 +557,8 @@ function escapeText(value) {
     return '?' + new URLSearchParams({group: mode, unit: unit.title}).toString();
   }
 
-  function examMode() {
+  function examMode(unit) {
+    if (/^[e-h]$/.test(subject) && unit && !data.groups.past?.some(set => set.items.some(q => q.unit === unit.title))) return 'practice';
     return sections.includes('past') ? 'past' : sections.includes('practice') ? 'practice' : 'mock';
   }
 
@@ -567,13 +568,13 @@ function escapeText(value) {
 
   function unitFlow(unit, stage, score) {
     const lecture = '../lecture.html?' + new URLSearchParams({subject, unit: unit.title});
-    const exam = examMode();
+    const exam = examMode(unit);
     const examLabel = exam === 'past' ? '過去問・問題集' : exam === 'practice' ? '予想問題' : '模試';
     const examNote = subject === 'c'
       ? '医科生理学は公開アプリ内に本試験の過去問セットがないため、予想問題へ進み、別途手元の過去問も確認する。'
       : subject === 'a'
       ? '対応する章の問題集へ。記述も別途練習する。'
-      : /^[e-h]$/.test(subject) ? '掲載はオリジナルの基礎・予想問題。学内の試験範囲や過去問は別途確認する。' : '過去問・問題集は年度・形式別。今回の単元に関係する問題から取り組む。';
+      : /^[e-h]$/.test(subject) ? (exam === 'past' ? '本試と再試を同じ範囲・傾向と仮定し、過去問の論点をもとに新作類題を作成。原問との完全一致は保証しません。' : 'この単元の過去問由来類題は未収載です。予想問題で基礎を固めます。') : '過去問・問題集は年度・形式別。今回の単元に関係する問題から取り組む。';
     const instruction = stage === 'quiz-result'
       ? (score >= 0.8 ? 'この単元の基礎問題全体で8割以上正解済み。次は試験形式の演習で不足を見つけよう。' : 'この単元の基礎問題全体で正解済みが8割未満。未演習の問題も解き、分からなかった仕組みをカードに戻って確認しよう。')
       : 'スライド→要点カード→単元別4択→試験形式の順。基本問題を資料なしで8割程度解けることが次の目安。';
@@ -645,8 +646,9 @@ function escapeText(value) {
     const idsForChapter = subject === 'a' && group === 'past' && selectedUnit
       ? chapterGroups[flowUnit]?.map(n => 'a-ch' + String(n).padStart(2, '0')) : null;
     const scoped = selectedUnit && group === 'quiz' ? allSets.filter(set => set.title === selectedUnit.title)
-      : idsForChapter ? allSets.filter(set => idsForChapter.includes(set.id)) : selectedUnit && /^[e-h]$/.test(subject) && group === 'practice' ? allSets.map(set => ({...set, items:set.items.filter(q=>q.unit===selectedUnit.title)})).filter(set=>set.items.length) : allSets;
-    const sets = scoped.length ? scoped : allSets;
+      : idsForChapter ? allSets.filter(set => idsForChapter.includes(set.id)) : selectedUnit && /^[e-h]$/.test(subject) && ['past','practice','written'].includes(group) ? allSets.map(set => ({...set, items:set.items.filter(q=>q.unit===selectedUnit.title)})).filter(set=>set.items.length) : allSets;
+    const strictRetest = Boolean(selectedUnit && /^[e-h]$/.test(subject) && group === 'past');
+    const sets = scoped.length || strictRetest ? scoped : allSets;
     const message = el('p', '', 'inline-message');
     message.setAttribute('role', 'status');
 
@@ -724,9 +726,11 @@ function escapeText(value) {
       return row;
     });
     const flow = selectedUnit ? unitFlow(selectedUnit, 'setup') : null;
+    const retestNote = /^[e-h]$/.test(subject) && group === 'past' ? el('p', '本試と再試を同傾向と仮定。確認できた過去問の論点から作った新作類題です。', 'muted') : null;
+    if (strictRetest && !sets.length) { startAll.disabled = true; message.textContent = 'この単元の過去問由来問題は未収載です。全単元表示または予想問題へ進んでください。'; }
     const resetScope = selectedUnit ? button('全単元・全セットを表示', () => { flowUnit = -1; focusHeading(setup()); }, 'quiet') : null;
     return panel(selectedUnit && sets !== allSets ? selectedUnit.title + '｜' + groupNames[group] : groupNames[group],
-      ...[flow,resetScope].filter(Boolean), actions, chips, message, region('div', 'set-list', ...rows));
+      ...[retestNote,flow,resetScope].filter(Boolean), actions, chips, message, region('div', 'set-list', ...rows));
   }
 
   function start(ids) {
