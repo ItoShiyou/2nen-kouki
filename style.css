@@ -321,10 +321,15 @@ textarea { resize: vertical; }
 .preserve { white-space: pre-wrap; }
 
 body:is([data-mode="question"], [data-mode="result"]) :is(.subject-header, .study-nav) { display: none; }
+/* The quiz shell already occupies the viewport. Hide out-of-shell panels
+   during questions so the countdown and analytics footer cannot push its
+   answer controls below the safe-area on phones or installed PWAs. */
 body[data-mode="question"] { overflow: hidden; }
+body[data-mode="question"] :is(.planner-course-strip, .analytics-notice) { display: none; }
 body[data-mode="question"] .page { width: 100%; padding: 0; }
 .question-shell {
-  height: 100vh; height: 100dvh; display: grid; grid-template-rows: auto minmax(0, 1fr) auto;
+  height: 100vh; height: 100svh; height: 100dvh;
+  display: grid; grid-template-rows: auto minmax(0, 1fr) auto;
 }
 .question-top, .question-footer {
   background: var(--paper); padding-inline: max(var(--gutter), env(safe-area-inset-left)) max(var(--gutter), env(safe-area-inset-right));
