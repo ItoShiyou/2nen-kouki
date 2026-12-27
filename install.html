@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src https://med2-study-visit-counter.nimble-gem-7195.chatgpt.site">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#f9f7f2" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#111214" media="(prefers-color-scheme: dark)">
@@ -20,6 +20,8 @@
 <script defer src="./pwa.js?v=1"></script>
 <script defer src="./install-guide.js?v=1"></script>
 <script defer src="./christmas.js?v=20261224-3"></script>
+<link rel="stylesheet" href="./analytics.css?v=1">
+<script defer src="./analytics.js?v=1"></script>
 </head>
 <body>
 <a class="skip-link" href="#main">本文へ</a>
@@ -88,6 +90,7 @@
     <a class="install-return" href="./">勉強をはじめる →</a>
   </section>
   <noscript>ブラウザの共有メニューまたは設定から、ホーム画面への追加・アプリのインストールを選択してください。</noscript>
+<footer class="analytics-notice">匿名アクセス集計：日別の閲覧・端末種別のみ（学習内容は送信しません）。<button type="button" data-analytics-toggle aria-pressed="false">集計を停止</button></footer>
 </main>
 </body>
 </html>
