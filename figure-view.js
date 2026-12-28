@@ -66,7 +66,7 @@
     open.setAttribute('aria-haspopup','dialog');
     figure.append(open);
     // Text alternative stays alongside the image, not hidden in the modal.
-    if(options.showAlt && image.tagName==='IMG' && image.alt && image.alt !== figure.querySelector('figcaption')?.textContent) {
+    if(options.showAlt && image.tagName==='IMG' && image.alt && !(figure.querySelector('figcaption')?.textContent||'').includes(image.alt)) {
       const details=node('details','study-figure-alt');
       details.append(node('summary','','図の読み方'),node('p','',image.alt));figure.append(details);
     }
