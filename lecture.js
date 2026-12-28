@@ -32,6 +32,7 @@
     if(!printed) img.loading='eager';
     const caption=element('figcaption','slide-caption',slide.caption);
     figure.append(img,caption);
+    if(!printed) window.enhanceStudyFigure?.(figure,{title:slide.title,showAlt:true});
     const points=element('ol','slide-points');
     slide.points.forEach((point,i)=>{
       const li=element('li'); li.append(element('span','slide-number',String(i+1)),element('span','',point));points.append(li);
@@ -64,13 +65,13 @@
     const options=element('div','lecture-route-options');
     const retestPastUnits = {"e":["内分泌","呼吸器","標本観察の基礎","消化管","生殖器","皮膚と感覚器","肝・胆・膵","腎・尿路","血管・リンパ"],"f":["本試重点｜タンパク質の構造と品質管理","本試重点｜分泌・オルガネラ・輸送","本試重点｜受容体・細胞応答","本試重点｜細胞骨格・筋収縮","本試重点｜膜・輸送","過去問論点補助｜核酸・DNA複製","過去問論点補助｜遺伝子発現・DNA修復"],"g":["リンパ・自律神経","上肢","下肢","神経解剖","胸部","腹部","頭頸部","骨盤・会陰"],"h":["TCA回路・酸化的リン酸化","アミノ酸・窒素代謝","分子と酵素","核酸代謝・遺伝情報","糖代謝","脂質代謝","臓器間代謝・臨床との接続","補酵素・酸化還元"]};
     const exam=subject==='c'||(/^[e-h]$/.test(subject)&&!retestPastUnits[subject]?.includes(slide.unit))?'practice':'past';
-    for(const [group,label] of [['lessons','② 要点カード'],['quiz','③ 基礎4択'],[exam,exam==='practice'?'④ 予想問題':'④ 過去問・問題集']]) {
+    for(const [group,label] of [['lessons','② 要点カード'],['quiz','③ 基礎4択'],[exam,exam==='practice'?'④ 予想問題':subject==='b'?'④ 予告・予想・記述':subject==='a'?'④ 過去問付き問題集':subject==='d'?'④ 年度別復元問題':'④ 過去問論点の類題']]) {
       const a=element('a','lecture-route-link',label);
       a.href='./'+subject+'/?'+new URLSearchParams({group,unit:slide.unit});
       options.append(a);
     }
     route.append(options,element('p','', 'この単元のスライドとカードを確認したら、資料なしで基礎4択を8割程度解けることを目安に④へ。全科目のスライドを終える必要はありません。'),
-      element('p','lecture-route-note',subject==='c'?'掲載はオリジナル予想問題です。過去問は手元の資料で別途確認。':/^[e-h]$/.test(subject)?(exam==='past'?'本試と再試を同傾向と仮定した、過去問論点に基づく新作類題です。':'この単元は予想問題で基礎を固めます。'):'④で不足する知識を補い、記述も練習しましょう。'));
+      element('p','lecture-route-note',subject==='c'?'掲載はオリジナル予想問題です。過去問は手元の資料で別途確認。':/^[e-h]$/.test(subject)?(exam==='past'?'本試と再試を同傾向と仮定した、過去問論点に基づく新作類題です。':'この単元は予想問題で基礎を固めます。'):subject==='b'?'予告・予想・記述問題です。年度別本試験の再現ではありません。':subject==='a'?'過去問付き問題集です。全問が過去の試験原題であるとは未確認です。':'年度別復元資料を使用。原本との完全一致は未検証の箇所があります。'));
     return route;
   }
   function show() {
@@ -108,7 +109,7 @@
   byId('lecture-next').addEventListener('click',()=>move(1));
   jump.addEventListener('change',()=>{index=Number(jump.value);show();});
   addEventListener('keydown',e=>{
-    if(document.querySelector('.christmas-dialog[open]')||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||/^(INPUT|SELECT|TEXTAREA|SUMMARY)$/.test(e.target.tagName))return;
+    if(document.querySelector('dialog[open]')||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||/^(INPUT|SELECT|TEXTAREA|SUMMARY)$/.test(e.target.tagName))return;
     if(e.key==='ArrowLeft'){e.preventDefault();move(-1);} else if(e.key==='ArrowRight'){e.preventDefault();move(1);}
   });
   const fullscreen=byId('lecture-fullscreen');

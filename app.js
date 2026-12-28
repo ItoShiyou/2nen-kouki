@@ -100,7 +100,8 @@ function escapeText(value) {
   }
   const norm = text => text.normalize('NFKC').replace(/\s/gu, '').toLowerCase();
 
-  const groupNames = {past: '過去問・問題集', practice: '予想問題', quiz: '4択', written: '記述', mock: '模試', lessons: '要点カード', parasites: '鑑別ナビ'};
+  const pastLabel = subject==='a'?'過去問付き章別問題集':subject==='b'?'予告・予想・記述問題':subject==='d'?'年度別復元問題':'過去問論点の新作類題';
+  const groupNames = {past: pastLabel, practice: '予想問題', quiz: '4択', written: '記述', mock: '模試', lessons: '要点カード', parasites: '鑑別ナビ'};
   const groupOrder = ['past', 'practice', 'lessons', 'quiz', 'written', 'mock', 'parasites'];
 
   function stats(keys, state) {
@@ -569,12 +570,12 @@ function escapeText(value) {
   function unitFlow(unit, stage, score) {
     const lecture = '../lecture.html?' + new URLSearchParams({subject, unit: unit.title});
     const exam = examMode(unit);
-    const examLabel = exam === 'past' ? '過去問・問題集' : exam === 'practice' ? '予想問題' : '模試';
+    const examLabel = exam === 'past' ? pastLabel : exam === 'practice' ? '予想問題' : '模試';
     const examNote = subject === 'c'
       ? '医科生理学は公開アプリ内に本試験の過去問セットがないため、予想問題へ進み、別途手元の過去問も確認する。'
       : subject === 'a'
-      ? '対応する章の問題集へ。記述も別途練習する。'
-      : /^[e-h]$/.test(subject) ? (exam === 'past' ? '本試と再試を同じ範囲・傾向と仮定し、過去問の論点をもとに新作類題を作成。原問との完全一致は保証しません。' : 'この単元の過去問由来類題は未収載です。予想問題で基礎を固めます。') : '過去問・問題集は年度・形式別。今回の単元に関係する問題から取り組む。';
+      ? '過去問付き章別問題集です。全問が年度別の原題とは確認されていません。'
+      : /^[e-h]$/.test(subject) ? (exam === 'past' ? '本試と再試を同じ範囲・傾向と仮定し、過去問の論点をもとに新作類題を作成。原問との完全一致は保証しません。' : 'この単元の過去問由来類題は未収載です。予想問題で基礎を固めます。') : subject==='b'?'予告・予想・記述問題です。年度別の本試験原題ではありません。':'年度別復元資料に基づく問題です。原本との完全一致は未検証の箇所があります。';
     const instruction = stage === 'quiz-result'
       ? (score >= 0.8 ? 'この単元の基礎問題全体で8割以上正解済み。次は試験形式の演習で不足を見つけよう。' : 'この単元の基礎問題全体で正解済みが8割未満。未演習の問題も解き、分からなかった仕組みをカードに戻って確認しよう。')
       : 'スライド→要点カード→単元別4択→試験形式の順。基本問題を資料なしで8割程度解けることが次の目安。';
@@ -592,7 +593,7 @@ function escapeText(value) {
 
   function menu() {
     const tabs = sections.map(id => {
-      const short = {past: '過去問', practice: '予想', lessons: '要点', quiz: '4択', written: '記述', mock: '模試', parasites: '鑑別'};
+      const short = {past: subject==='a'?'問題集':subject==='b'?'予告・予想':subject==='d'?'復元':'類題', practice: '予想', lessons: '要点', quiz: '4択', written: '記述', mock: '模試', parasites: '鑑別'};
       const tab = button('', () => { flowUnit = -1; open(id, true); }, 'menu-item');
       tab.setAttribute('aria-pressed', id === group);
       tab.setAttribute('aria-label', groupNames[id]);
@@ -726,7 +727,8 @@ function escapeText(value) {
       return row;
     });
     const flow = selectedUnit ? unitFlow(selectedUnit, 'setup') : null;
-    const retestNote = /^[e-h]$/.test(subject) && group === 'past' ? el('p', '本試と再試を同傾向と仮定。確認できた過去問の論点から作った新作類題です。', 'muted') : null;
+    const examNotes={a:'過去問付き章別問題集・履修確認問題を収録。すべてが過去の試験原題とは未確認です。医学的に補正した箇所があります。',b:'予告問題3問・予想問題18問・記述11問。年度別本試験の再現ではありません。',d:'年度別の復元問題を収録。選択肢・画像・採点条件など原本との完全一致は未確認の箇所があります。',e:'本試・再試を同傾向と仮定した過去問論点の新作類題です（原題ではありません）。',f:'本試験・過去問集約資料の論点に基づく新作類題です（原題ではありません）。',g:'本試・再試を同傾向と仮定した過去問論点の新作類題です（原題ではありません）。',h:'本試験4年の論点に基づく新作類題です（原題ではありません）。'};
+    const retestNote = group==='past' && examNotes[subject] ? el('p',examNotes[subject],'muted') : subject==='c'&&['practice','mock'].includes(group)?el('p','公開教材は予想・模試です。本試験の原題は未収載。','muted'):null;
     if (strictRetest && !sets.length) { startAll.disabled = true; message.textContent = 'この単元の過去問由来問題は未収載です。全単元表示または予想問題へ進んでください。'; }
     const resetScope = selectedUnit ? button('全単元・全セットを表示', () => { flowUnit = -1; focusHeading(setup()); }, 'quiet') : null;
     return panel(selectedUnit && sets !== allSets ? selectedUnit.title + '｜' + groupNames[group] : groupNames[group],
@@ -1149,16 +1151,20 @@ function escapeText(value) {
         image.alt = card.artAlt ?? card.title;
         image.src = '../' + card.image;
         image.loading = 'lazy';
-        body.push(region('figure', 'lesson-figure', image, el('figcaption', card.artCaption)));
+        const figure=region('figure', 'lesson-figure', image, el('figcaption', card.artCaption));
+        window.enhanceStudyFigure?.(figure,{title:card.title,showAlt:true});
+        body.push(figure);
       }
       if (card.diagram) {
-        const list = el(card.diagram.kind === 'flow' ? 'ol' : 'ul');
-        for (const node of card.diagram.nodes) list.append(el('li', node.label + (node.detail ? '　' + node.detail : '')));
+        const list = el(card.diagram.kind === 'flow' ? 'ol' : 'ul', undefined, card.diagram.kind === 'flow' ? 'flow' : 'compare');
+        for (const node of card.diagram.nodes) list.append(region('li','', el('strong',node.label), ...(node.detail?[el('span',node.detail)]:[])));
         body.push(region('figure', 'card-visual', el('figcaption', card.diagram.caption), list));
       }
       if (card.visual) {
         const visual = el('div');
         visual.innerHTML = renderCardVisual(card.visual);
+        const chart=visual.querySelector('figure');
+        if(chart)window.enhanceStudyFigure?.(chart,{title:card.visual.title});
         body.push(visual);
       }
       if (card.flow) body.push(...cardFlow(card.flow));

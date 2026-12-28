@@ -170,3 +170,16 @@ body.lecture { background:var(--page); background-image:none; }
 }
 
 .lecture-courses{flex-wrap:wrap!important;border-radius:1.35rem!important;max-width:100%;}
+
+/* Put the educational figure first. No 2-column forced shrink on desktop. */
+@media screen {
+ .slide-layout {grid-template-columns:minmax(0,1fr);align-items:start;gap:1.3rem;}
+ .slide-visual {width:min(100%,57rem);margin:auto;align-items:stretch;}
+ .slide-visual img,#lecture-frame:fullscreen .slide-visual img {display:block;width:100%;height:auto;max-height:none;object-fit:contain;border-radius:9px;background:#fff;}
+ .slide-caption {color:var(--text);font-size:.95rem;line-height:1.55;}
+ .slide-points {border-top:1px solid var(--line);padding:.9rem 0 0;justify-content:start;gap:.55rem;}
+ .slide-points li {display:grid;grid-template-columns:.25rem 1fr;gap:.7rem;font-size:clamp(1.02rem,1.6vw,1.18rem);font-weight:550;}
+ .slide-number {width:.25rem;height:1.4rem;margin-top:.2rem;border-radius:2px;background:var(--accent);font-size:0;}
+ .slide-visual .study-figure-expand {align-self:flex-end;}
+ .slide-visual .study-figure-alt summary {border:none;background:none;padding:0;}
+}
