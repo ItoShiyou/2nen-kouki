@@ -708,3 +708,9 @@ body.recall-on .chip[aria-pressed="true"] { background: var(--face); color: var(
 /* Exam scope: keep archived questions accessible without counting them as current exam preparation. */
 .exam-scope-note{margin:.65rem 0;padding:.75rem .9rem;background:var(--soft);border-left:3px solid var(--accent);line-height:1.65;border-radius:8px;color:var(--text)}
 .exam-scope-controls{display:flex;flex-wrap:wrap;align-items:center;gap:.55rem;margin:.7rem 0 1rem}.exam-scope-controls p{margin:0;flex:1 1 12rem}.exam-scope-controls button{min-height:44px;white-space:normal;text-align:center}.set-info small{font-size:.76rem;line-height:1.35}.subject-score span{font-size:.75rem}
+
+/* Original exam-format diagrams: prompt and explanation remain separate. */
+.question-figure {margin:1rem 0;padding:.75rem;border:1px solid var(--line);border-radius:12px;background:var(--paper);max-width:100%;}
+.question-figure img{display:block;width:100%;height:auto;max-height:460px;object-fit:contain;background:#fff;border-radius:8px;}
+.question-figure figcaption{font-weight:750;margin-bottom:.5rem;}
+@media(max-width:440px){body[data-subject="c"]:not([data-mode="question"]):not([data-mode="result"]) .study-nav {display:grid;grid-template-columns:repeat(4,minmax(44px,1fr));}body[data-subject="c"] .menu-item .tab-short{font-size:.78rem;}}

@@ -63,8 +63,8 @@
     route.append(element('h2','',(window.Med2ExamScope?.title(slide.unit)??slide.unit)+'｜学習の進め方'),
       element('p','', '① スライド '+position+' / '+unitSlides.length+'枚。図を見ずに要点を説明できるか、下の理解チェックで確かめよう。'));
     const options=element('div','lecture-route-options');
-    const exam=subject==='a'||subject==='d'?'past':'practice';
-    for(const [group,label] of [['lessons','② 要点カード'],['quiz','③ 基礎4択'],[exam,exam==='practice'?'④ 独自演習':subject==='a'?'④ 講義問題集':'④ 近年復元問題（候補）']]) {
+    const exam=subject==='a'||subject==='d'?'past':subject==='c'&&["心筋・心周期","循環調節・毛細血管","呼吸","血液・止血","腎・体液・酸塩基","消化・吸収","内分泌","生殖","体温調節"].includes(slide.unit)?'examformat':'practice';
+    for(const [group,label] of [['lessons','② 要点カード'],['quiz','③ 基礎4択'],[exam,exam==='examformat'?'④ 本試形式（新作）':exam==='practice'?'④ 独自演習':subject==='a'?'④ 講義問題集':'④ 近年復元問題（候補）']]) {
       const a=element('a','lecture-route-link',label);
       a.href='./'+subject+'/?'+new URLSearchParams({group,unit:slide.unit});
       options.append(a);

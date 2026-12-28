@@ -105,8 +105,8 @@ function escapeText(value) {
   const norm = text => text.normalize('NFKC').replace(/\s/gu, '').toLowerCase();
 
   const pastLabel=examPolicy?.names[subject]??'直近5年度の過去問';
-  const groupNames = {past: pastLabel, practice: '予想問題', quiz: '4択', written: '記述', mock: '模試', lessons: '要点カード', parasites: '鑑別ナビ'};
-  const groupOrder = ['past', 'practice', 'lessons', 'quiz', 'written', 'mock', 'parasites'];
+  const groupNames = {past: pastLabel, examformat: '直近本試形式の新作演習', practice: '予想問題', quiz: '4択', written: '記述', mock: '模試', lessons: '要点カード', parasites: '鑑別ナビ'};
+  const groupOrder = ['past', 'examformat', 'practice', 'lessons', 'quiz', 'written', 'mock', 'parasites'];
 
   function stats(keys, state) {
     const answered = keys.filter(key => typeof state.results[key]?.correct === 'boolean');
@@ -125,6 +125,7 @@ function escapeText(value) {
     check: 'm5 12 4 4L19 6', x: 'm6 6 12 12M18 6 6 18', left: 'm15 6-6 6 6 6',
     right: 'm9 6 6 6-6 6', arrow: 'M5 12h14m-6-6 6 6-6 6', play: 'M9 5l11 7-11 7z',
     past: 'M5 4h14v16H5zM8 8h8m-8 4h8m-8 4h5',
+    examformat: 'M5 3h14v18H5zM8 8h8M8 12h5m1 5 2 2 3-4',
     practice: 'M12 2l1.6 6.4L20 10l-6.4 1.6L12 18l-1.6-6.4L4 10l6.4-1.6zM19 16v5m-2.5-2.5h5',
     lessons: 'M5 7h14v13H5zM8 4h11M9 12h6m-6 4h4',
     quiz: 'M4 4h6v6H4zm10 0h6v6h-6zM4 14h6v6H4zm10 0h6v6h-6z',
@@ -288,6 +289,17 @@ function escapeText(value) {
     return blocks;
   }
 
+  function questionFigure(spec,label) {
+    if (!spec || typeof spec.src !== 'string' || !/^figures\/c-exam-[a-z0-9-]+\.svg$/.test(spec.src)) return null;
+    const figure=region('figure','question-figure');
+    const heading=el('figcaption',label);
+    const img=el('img'); img.src='../'+spec.src;
+    img.alt=spec.alt || label; img.decoding='async';
+    figure.append(heading,img);
+    window.enhanceStudyFigure?.(figure,{title:label,showAlt:true});
+    return figure;
+  }
+
   function feedback(q, entry, correct, review = false, heading = 'h2') {
     const box = region('section', 'feedback ' + (correct ? 'correct' : 'incorrect'));
     if (heading) box.append(verdictHeading(correct, review ? 'h3' : heading));
@@ -301,6 +313,9 @@ function escapeText(value) {
       box.append(el('p', q.model, 'preserve'));
     }
     if (q.explanation) box.append(el('p', q.explanation, 'preserve'));
+    const answerDiagram=questionFigure(q.answerFigure,'解説図');
+    if(answerDiagram)box.append(answerDiagram);
+    if(q.sourceUrl&&q.sourceUrl.startsWith('https://openstax.org/'))box.append(sources([{url:q.sourceUrl,label:'参考：OpenStax Anatomy and Physiology 2e'}]));
     box.append(...understanding(q));
     return box;
   }
@@ -517,7 +532,7 @@ function escapeText(value) {
     }
   }
   const params = new URLSearchParams(window.location?.search);
-  const initialGroup = sections.includes(params.get('group')) ? params.get('group') : sections[0];
+  const initialGroup = sections.includes(params.get('group')) ? params.get('group') : subject==='c'&&sections.includes('examformat')?'examformat':sections[0];
   // A unit-scoped URL is opt-in; ordinary tabs and saved progress retain their behaviour.
   let flowUnit = data.lessons?.findIndex(unit => unit.title === params.get('unit')) ?? -1;
   let group = initialGroup;
@@ -569,6 +584,7 @@ function escapeText(value) {
 
   function examMode(unit) {
     if(subject==='a'||subject==='d')return 'past';
+    if(subject==='c'&&sections.includes('examformat')&&data.groups.examformat.some(set=>set.items.some(q=>q.unit===unit.title)))return 'examformat';
     return sections.includes('practice')?'practice':'mock';
   }
 
@@ -579,7 +595,7 @@ function escapeText(value) {
   function unitFlow(unit, stage, score) {
     const lecture = '../lecture.html?' + new URLSearchParams({subject, unit: unit.title});
     const exam = examMode(unit);
-    const examLabel = exam === 'past' ? pastLabel : exam === 'practice' ? '独自演習' : '模試';
+    const examLabel = exam === 'past' ? pastLabel : exam==='examformat' ? '本試形式（新作）' : exam === 'practice' ? '独自演習' : '模試';
     const examNote=examPolicy?.note[subject]??'直近5年度・現行方式を基準にする。';
     const instruction = stage === 'quiz-result'
       ? (score >= 0.8 ? 'この単元の基礎問題全体で8割以上正解済み。次は試験形式の演習で不足を見つけよう。' : 'この単元の基礎問題全体で正解済みが8割未満。未演習の問題も解き、分からなかった仕組みをカードに戻って確認しよう。')
@@ -598,7 +614,7 @@ function escapeText(value) {
 
   function menu() {
     const tabs = sections.map(id => {
-      const short = {past: subject==='a'?'問題集':'過去問', practice: '予想', lessons: '要点', quiz: '4択', written: '記述', mock: '模試', parasites: '鑑別'};
+      const short = {past: subject==='a'?'問題集':'過去問', examformat: '本試形式', practice: '予想', lessons: '要点', quiz: '4択', written: '記述', mock: '模試', parasites: '鑑別'};
       const tab = button('', () => { flowUnit = -1; referenceView=false; legacySession=false; open(id, true); }, 'menu-item');
       tab.setAttribute('aria-pressed', id === group);
       tab.setAttribute('aria-label', groupNames[id]);
@@ -662,9 +678,9 @@ function escapeText(value) {
     const chapterGroups = [[1],[2],[3],[4,5],[6,7],[8],[9],[10],[11],[12],[13]];
     const idsForChapter = subject === 'a' && group === 'past' && selectedUnit
       ? chapterGroups[flowUnit]?.map(n => 'a-ch' + String(n).padStart(2, '0')) : null;
-    const scoped = selectedUnit && group === 'quiz' ? allSets.filter(set => set.title === selectedUnit.title)
+    const scoped = selectedUnit && group==='examformat' ? allSets.map(set=>({...set,items:set.items.filter(q=>q.unit===selectedUnit.title)})).filter(set=>set.items.length) : selectedUnit && group === 'quiz' ? allSets.filter(set => set.title === selectedUnit.title)
       : idsForChapter ? allSets.filter(set => idsForChapter.includes(set.id)) : selectedUnit && /^[e-h]$/.test(subject) && ['past','practice','written'].includes(group) ? allSets.map(set => ({...set, items:set.items.filter(q=>q.unit===selectedUnit.title)})).filter(set=>set.items.length) : allSets;
-    const strictRetest=Boolean(selectedUnit&&(group==='quiz'||idsForChapter||(/^[e-h]$/.test(subject)&&['past','practice','written'].includes(group))));
+    const strictRetest=Boolean(selectedUnit&&(group==='examformat'||group==='quiz'||idsForChapter||(/^[e-h]$/.test(subject)&&['past','practice','written'].includes(group))));
     const sets = scoped.length || strictRetest ? scoped : allSets;
     const message = el('p', '', 'inline-message');
     message.setAttribute('role', 'status');
@@ -747,14 +763,14 @@ function escapeText(value) {
       return row;
     });
     const flow = selectedUnit ? unitFlow(selectedUnit, 'setup') : null;
-    const scopeNote=group==='past'?examPolicy?.note[subject]:referenceView?'過去問の年度・担当・形式に関する再検証待ち、または旧年度由来の教材です。現行対策の集計対象外です。':subject==='c'&&['practice','mock'].includes(group)?'公開教材は独自の予想・模試です。本試験原題は未収載。':null;
+    const scopeNote=group==='examformat'?'近年本試の出題スタイルを参考にした新作（2026年12月28日作成）。原題・原図ではなく、今年度の担当・形式は未確認。選択は完全一致、記述・訂正は自己採点。':group==='past'?examPolicy?.note[subject]:referenceView?'過去問の年度・担当・形式に関する再検証待ち、または旧年度由来の教材です。現行対策の集計対象外です。':subject==='c'&&['practice','mock'].includes(group)?'公開教材は独自の予想・模試です。本試験原題は未収載。':null;
     const note=scopeNote?el('p',scopeNote,'exam-scope-note'):null;
     const scopeControls=referenceCount?region('div','exam-scope-controls',
       el('p','現行対策 '+currentCount+'問　・　参考 '+referenceCount+'問（集計外）','muted'),
       button(referenceView?'現行対策に戻る':'参考・旧年度・年度未確認を表示',()=>{referenceView=!referenceView;flowUnit=-1;filter='all';focusHeading(setup());},'quiet')):null;
     if(!sets.length){startAll.disabled=true;message.textContent=referenceView?'参考資料は未掲載です。':group==='past'?'直近5年度・現行担当の原題は確認中。確認できていない問題を過去問扱いしません。独自演習を利用してください。':'この単元の現行対象問題は未掲載です。';}
     const resetScope = selectedUnit ? button('全単元・全セットを表示', () => { flowUnit = -1; focusHeading(setup()); }, 'quiet') : null;
-    const fallback=!referenceView&&!sets.length&&group==='past'&&sections.includes('practice')?flowLink('独自演習へ','?group=practice'):null;
+    const fallback=!referenceView&&!sets.length&&group==='past'&&sections.includes('practice')?flowLink(subject==='c'&&sections.includes('examformat')?'本試形式（新作）へ':'独自演習へ',subject==='c'&&sections.includes('examformat')?'?group=examformat':'?group=practice'):null;
     const heading=referenceView?'参考教材（現行集計外）｜'+groupNames[group]:groupNames[group];
     return panel(selectedUnit && sets !== allSets ? displayTitle(selectedUnit.title)+'｜'+heading:heading,
       ...[note,scopeControls,flow,resetScope,fallback].filter(Boolean), actions, chips, message, region('div', 'set-list', ...rows));
@@ -774,7 +790,7 @@ function escapeText(value) {
 
   function remember(q, entry, key) {
     const response = q.type === 'choice' ? entry.selected : entry.inputs;
-    save('results', key, {correct: entry.correct, at: Date.now(), ...(response?.length && {response})});
+    save('results', key, {correct: entry.correct, at: Date.now(), ...(response?.length && {response}), ...(key.startsWith('examformat:')&&q.checks?.length&&entry.self?{selfAssessment:{met:entry.checks?.length??0,total:q.checks.length}}:{})});
   }
 
   function grade(q, entry, key, correct) {
@@ -859,24 +875,34 @@ function escapeText(value) {
   function model(q, entry, key, label, answer) {
     const box = region('section', 'feedback', el('h2', label), el('p', answer, 'preserve'));
     if (q.explanation) box.append(el('p', q.explanation, 'preserve'));
+    const answerDiagram=questionFigure(q.answerFigure,'解説図');
+    if(answerDiagram)box.append(answerDiagram);
+    if(q.sourceUrl&&q.sourceUrl.startsWith('https://openstax.org/'))box.append(sources([{url:q.sourceUrl,label:'参考：OpenStax Anatomy and Physiology 2e'}]));
     box.append(...understanding(q));
+    const rubric=key.startsWith('examformat:')&&q.checks?.length;
+    const scoreText=rubric?el('p','','muted'):null;
+    const renderScore=()=>{if(scoreText)scoreText.textContent='自己採点：'+(entry.checks?.length??0)+' / '+q.checks.length+'項目';};
     if (q.checks?.length) {
       const list = region('fieldset', 'checks', el('legend', '採点の要点'));
+      if(rubric)list.append(el('p','解答に含まれていた項目をチェックしてください。'));
       for (const [i, text] of q.checks.entries()) {
         const check = el('input');
         check.type = 'checkbox';
         check.checked = Boolean(entry.checks?.includes(i));
+        if(rubric&&entry.correct!==undefined)check.disabled=true;
         check.onchange = () => {
           const checked = entry.checks ?? [];
           entry.checks = check.checked ? [...checked, i] : checked.filter(value => value !== i);
+          renderScore();
           saveSession();
         };
         list.append(region('label', 'check-row', check, el('span', text)));
       }
       box.append(list);
+      if(rubric){renderScore();box.append(scoreText,el('p','全項目達成で正解。部分達成は記録しますが、正答率には含めません。','muted'));}
     }
     if (entry.correct === undefined) {
-      box.append(region('div', 'actions',
+      box.append(rubric?region('div','actions',button('自己採点を確定',()=>rate((entry.checks?.length??0)===q.checks.length),'primary')):region('div', 'actions',
         button('できた', () => rate(true), 'primary'), button('できなかった', () => rate(false))));
     } else {
       const rating = el('p', entry.correct ? '○ できた' : '× できなかった', 'rating');
@@ -1001,7 +1027,7 @@ function escapeText(value) {
       region('div', 'question-toolbar', close, region('div', 'question-heading', title, count), bookmark),
       progress);
     const category=keyStatus(subject,key);
-    const sourceLabel=category==='reference'?'参考・現行集計外':category==='candidate'?'近年候補・担当一致未確認':category==='course'?'講義問題集（年度原題ではない）':'';
+    const sourceLabel=questionGroup==='examformat'?'本試形式・新作（原題ではありません）':category==='reference'?'参考・現行集計外':category==='candidate'?'近年候補・担当一致未確認':category==='course'?'講義問題集（年度原題ではない）':'';
     const meta = [sourceLabel, category==='reference'?q.setTitle:displayTitle(q.setTitle), displayTitle(q.unit)].filter((value, index, all) => value && value !== title.textContent && all.indexOf(value) === index);
     const stem = el('p', q.stem, 'stem preserve');
     if (active) stem.classList.add('visually-hidden');
@@ -1014,6 +1040,8 @@ function escapeText(value) {
     const prompt = region('div', 'question-prompt',
       ...(meta.length ? [el('p', meta.join(' · '), 'question-meta')] : []),
       ...(!context || active ? [stem] : []));
+    const diagram=questionFigure(q.figure,'設問図');
+    if(diagram)prompt.append(diagram);
     let content;
     if (context) {
       const answer = region('div', 'question-response', ...(active ? [] : [stem]), response.body);
@@ -1092,7 +1120,7 @@ function escapeText(value) {
         region('details', 'result-item',
           region('summary', '', el('span', title, 'result-number'), el('span', q.setTitle)),
           ...(q.context ? [el('p', q.context, 'preserve')] : []),
-          el('p', q.stem, 'preserve'), feedback(q, entry, entry.correct, true))));
+          el('p', q.stem, 'preserve'), ...[questionFigure(q.figure,'設問図')].filter(Boolean), feedback(q, entry, entry.correct, true), ...(q.checks?.length&&entry.self?[el('p','自己採点：'+(entry.checks?.length??0)+' / '+q.checks.length+'項目','muted')]:[]))));
     }
     const wrong = session.entries.filter(entry => entry.correct === false &&
       (reviewing || group !== 'mock' || entry.selected?.length)).length;
