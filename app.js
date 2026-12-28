@@ -47,6 +47,10 @@ function escapeText(value) {
   const data = JSON.parse(document.getElementById('lesson').textContent);
   const warning = document.getElementById('storage-warning');
   const subject = document.body.dataset.subject;
+  const examPolicy=window.Med2ExamScope;
+  const isCurrent=(code,key)=>examPolicy?.current(code,key)??true;
+  const keyStatus=(code,key)=>examPolicy?.status(code,key)??'study';
+  const displayTitle=(label)=>examPolicy?.title(label)??label;
   const keyFor = subject => '2nen-kouki:' + subject + ':study';
   const empty = () => ({results: {}, marks: {}, drafts: {}, sessions: {}, cards: {}});
   function read(subject) {
@@ -100,7 +104,7 @@ function escapeText(value) {
   }
   const norm = text => text.normalize('NFKC').replace(/\s/gu, '').toLowerCase();
 
-  const pastLabel = subject==='a'?'過去問付き章別問題集':subject==='b'?'予告・予想・記述問題':subject==='d'?'年度別復元問題':'過去問論点の新作類題';
+  const pastLabel=examPolicy?.names[subject]??'直近5年度の過去問';
   const groupNames = {past: pastLabel, practice: '予想問題', quiz: '4択', written: '記述', mock: '模試', lessons: '要点カード', parasites: '鑑別ナビ'};
   const groupOrder = ['past', 'practice', 'lessons', 'quiz', 'written', 'mock', 'parasites'];
 
@@ -278,7 +282,7 @@ function escapeText(value) {
     const card = q.card && data.lessons?.[q.card[0]]?.cards[q.card[1]];
     if (card) {
       blocks.push(region('details', 'related-card',
-        region('summary', '', el('span', '関連する要点', 'check-label'), el('span', card.title.replace(/^入門\d+｜/u, ''))),
+        region('summary', '', el('span', '関連する要点', 'check-label'), el('span', displayTitle(card.title.replace(/^入門\d+｜/u, '')))),
         ...cardText(card), ...(card.contrast ? [el('p', card.contrast, 'card-note')] : [])));
     }
     return blocks;
@@ -355,14 +359,16 @@ function escapeText(value) {
     function overview(keepDaily = false) {
       const day = dayNumber(new Date());
       shownDay = day;
-      const daily = data.daily[((day % data.daily.length) + data.daily.length) % data.daily.length];
+      const dailyList=(data.daily??[]).filter(q=>isCurrent(q.subject,q.group+':'+q.id));
+      const daily = dailyList.length?dailyList[((day % dailyList.length) + dailyList.length) % dailyList.length]:undefined;
       const week = Array(7).fill(0);
       let latest;
       let reviewSubject;
       let mostMissed = 0;
       let missedTotal = 0;
-      for (const {subject: code, groups, sets} of data.overview) {
+      for (const {subject: code, groups: allGroups, sets} of data.overview) {
         const state = load(code);
+        const groups=Object.fromEntries(Object.entries(allGroups).map(([g,ids])=>[g,ids.filter(id=>isCurrent(code,id))]));
         const keys = Object.values(groups).flat();
         const {done} = stats(keys, state);
         document.getElementById('progress-' + code).replaceChildren(art(code),
@@ -385,8 +391,9 @@ function escapeText(value) {
 
         for (const [group, ids] of [...Object.entries(groups), ['review', keys]]) {
           if (!ids.length) continue;
-          const saved = state.sessions[group];
           const keySet = new Set(ids);
+          const previous=state.sessions[group];
+          const saved=Array.isArray(previous?.ids)&&previous.ids.every(id=>keySet.has(group==='review'?id:group+':'+id))?previous:undefined;
           const resume = resumable(saved, id => keySet.has(group === 'review' ? id : group + ':' + id));
           if (group === 'review' && !resume) continue;
           let recentKey;
@@ -492,7 +499,7 @@ function escapeText(value) {
   }
 
   if (data.groups.written.some(set => set.items.some(q => q.type === 'recall'))) groupNames.written = '練習・記述';
-  const sections = groupOrder.filter(id => data.groups[id]?.some(set => set.items.length) || data[id]?.length);
+  const sections = groupOrder.filter(id => id==='past'||data.groups[id]?.some(set => set.items.length) || data[id]?.length);
   const activity = document.getElementById('activity');
   const side = document.getElementById('study-nav');
   const questions = Object.fromEntries(Object.entries(data.groups).map(([group, sets]) => [group,
@@ -514,6 +521,8 @@ function escapeText(value) {
   // A unit-scoped URL is opt-in; ordinary tabs and saved progress retain their behaviour.
   let flowUnit = data.lessons?.findIndex(unit => unit.title === params.get('unit')) ?? -1;
   let group = initialGroup;
+  let referenceView=params.get('scope')==='reference';
+  let legacySession=false;
   let lessonIndex = -1;
   let session;
   let reviewing = false;
@@ -526,11 +535,11 @@ function escapeText(value) {
   }
 
   function subjectProgress() {
-    const keys = [...backlog.keys()];
+    const keys = [...backlog.keys()].filter(key=>isCurrent(subject,key));
     const {done, accuracy} = stats(keys, state);
     document.getElementById('subject-progress').replaceChildren(
-      ring(done, keys.length, '進み具合'),
-      region('div', 'subject-score', el('strong', accuracy), el('span', '正答率')));
+      ring(done, keys.length, '現行対策の進み具合'),
+      region('div', 'subject-score', el('strong', accuracy), el('span', '現行対策の正答率')));
   }
   document.getElementById('subject-art').replaceChildren(art(subject));
   let passageView;
@@ -559,8 +568,8 @@ function escapeText(value) {
   }
 
   function examMode(unit) {
-    if (/^[e-h]$/.test(subject) && unit && !data.groups.past?.some(set => set.items.some(q => q.unit === unit.title))) return 'practice';
-    return sections.includes('past') ? 'past' : sections.includes('practice') ? 'practice' : 'mock';
+    if(subject==='a'||subject==='d')return 'past';
+    return sections.includes('practice')?'practice':'mock';
   }
 
   // Recommended study order. Data keeps its original order so saved progress stays valid.
@@ -570,12 +579,8 @@ function escapeText(value) {
   function unitFlow(unit, stage, score) {
     const lecture = '../lecture.html?' + new URLSearchParams({subject, unit: unit.title});
     const exam = examMode(unit);
-    const examLabel = exam === 'past' ? pastLabel : exam === 'practice' ? '予想問題' : '模試';
-    const examNote = subject === 'c'
-      ? '医科生理学は公開アプリ内に本試験の過去問セットがないため、予想問題へ進み、別途手元の過去問も確認する。'
-      : subject === 'a'
-      ? '過去問付き章別問題集です。全問が年度別の原題とは確認されていません。'
-      : /^[e-h]$/.test(subject) ? (exam === 'past' ? '本試と再試を同じ範囲・傾向と仮定し、過去問の論点をもとに新作類題を作成。原問との完全一致は保証しません。' : 'この単元の過去問由来類題は未収載です。予想問題で基礎を固めます。') : subject==='b'?'予告・予想・記述問題です。年度別の本試験原題ではありません。':'年度別復元資料に基づく問題です。原本との完全一致は未検証の箇所があります。';
+    const examLabel = exam === 'past' ? pastLabel : exam === 'practice' ? '独自演習' : '模試';
+    const examNote=examPolicy?.note[subject]??'直近5年度・現行方式を基準にする。';
     const instruction = stage === 'quiz-result'
       ? (score >= 0.8 ? 'この単元の基礎問題全体で8割以上正解済み。次は試験形式の演習で不足を見つけよう。' : 'この単元の基礎問題全体で正解済みが8割未満。未演習の問題も解き、分からなかった仕組みをカードに戻って確認しよう。')
       : 'スライド→要点カード→単元別4択→試験形式の順。基本問題を資料なしで8割程度解けることが次の目安。';
@@ -583,7 +588,7 @@ function escapeText(value) {
       ? [['鑑別ナビ', unitURL('parasites', unit)], [examLabel, unitURL(exam, unit)]]
       : [['図解スライド', lecture], ['要点カード', unitURL('lessons', unit)],
         ['基礎4択', unitURL('quiz', unit)], [examLabel, unitURL(exam, unit)]];
-    const body = [el('p', unit.noDrill ? 'カードで組合せと理由をつかんだら、鑑別ナビで比べ、過去問で確かめよう。' : instruction),
+    const body = [el('p', unit.noDrill ? 'カードで組合せと理由をつかんだら、鑑別ナビで比べ、近年の復元候補で確かめよう。' : instruction),
       region('div', 'route-links', ...links.map(([label, href], i) => flowLink('①②③④'[i] + ' ' + label, href))),
       el('p', examNote, 'muted'),
       el('p', '8割は学習の目安であり、本試験の得点を保証するものではありません。', 'muted')];
@@ -593,8 +598,8 @@ function escapeText(value) {
 
   function menu() {
     const tabs = sections.map(id => {
-      const short = {past: subject==='a'?'問題集':subject==='b'?'予告・予想':subject==='d'?'復元':'類題', practice: '予想', lessons: '要点', quiz: '4択', written: '記述', mock: '模試', parasites: '鑑別'};
-      const tab = button('', () => { flowUnit = -1; open(id, true); }, 'menu-item');
+      const short = {past: subject==='a'?'問題集':'過去問', practice: '予想', lessons: '要点', quiz: '4択', written: '記述', mock: '模試', parasites: '鑑別'};
+      const tab = button('', () => { flowUnit = -1; referenceView=false; legacySession=false; open(id, true); }, 'menu-item');
       tab.setAttribute('aria-pressed', id === group);
       tab.setAttribute('aria-label', groupNames[id]);
       tab.append(icon(id), region('span', 'tab-text', el('span', short[id], 'tab-short'),
@@ -623,23 +628,34 @@ function escapeText(value) {
     return heading;
   }
 
+  function validSaved(saved,accept) { return resumable(saved,id=>questions[group]?.has(id)&&accept(id)); }
+  function inScope(id){return isCurrent(subject,group+':'+id)!==referenceView;}
   function savedSession() {
-    const saved = state.sessions[group];
-    return resumable(saved, id => questions[group]?.has(id)) ? saved : undefined;
+    const saved=state.sessions[referenceView?'reference:'+group:group];
+    if(validSaved(saved,inScope))return saved;
+    const prior=state.sessions[group];
+    return referenceView&&validSaved(prior,inScope)?prior:undefined;
   }
-
   function saveSession() {
     session.lastActive = Date.now();
-    save('sessions', reviewing ? 'review' : group, session);
+    const target=reviewing?'review':legacySession?'legacy:'+group:referenceView?'reference:'+group:group;
+    const previous=state.sessions[target];
+    const isExcluded=reviewing?(k=>!isCurrent(subject,k)):(id=>!isCurrent(subject,group+':'+id));
+    if(target===group||target==='review'){if(Array.isArray(previous?.ids)&&previous!==session&&previous.ids.some(isExcluded)&&!state.sessions['legacy:'+target])save('sessions','legacy:'+target,previous);}
+    save('sessions',target,session);
   }
 
   function setup() {
     document.body.dataset.mode = '';
     passageView = undefined;
     reviewing = false;
+    legacySession=false;
     lastProgress = undefined;
     subjectProgress();
-    const allSets = data.groups[group].filter(set => set.items.length);
+    const rawSets=data.groups[group]??[];
+    const currentCount=rawSets.reduce((n,set)=>n+set.items.filter(q=>isCurrent(subject,group+':'+q.id)).length,0);
+    const referenceCount=rawSets.reduce((n,set)=>n+set.items.filter(q=>!isCurrent(subject,group+':'+q.id)).length,0);
+    const allSets=rawSets.map(set=>({...set,items:set.items.filter(q=>inScope(q.id))})).filter(set=>set.items.length);
     if (group === 'quiz' && data.order) allSets.sort((a, b) => orderOf(a.title) - orderOf(b.title));
     const selectedUnit = data.lessons?.[flowUnit];
     // Immunology's question bank spans chapters; other past-question groups are year/form based.
@@ -648,7 +664,7 @@ function escapeText(value) {
       ? chapterGroups[flowUnit]?.map(n => 'a-ch' + String(n).padStart(2, '0')) : null;
     const scoped = selectedUnit && group === 'quiz' ? allSets.filter(set => set.title === selectedUnit.title)
       : idsForChapter ? allSets.filter(set => idsForChapter.includes(set.id)) : selectedUnit && /^[e-h]$/.test(subject) && ['past','practice','written'].includes(group) ? allSets.map(set => ({...set, items:set.items.filter(q=>q.unit===selectedUnit.title)})).filter(set=>set.items.length) : allSets;
-    const strictRetest = Boolean(selectedUnit && /^[e-h]$/.test(subject) && group === 'past');
+    const strictRetest=Boolean(selectedUnit&&(group==='quiz'||idsForChapter||(/^[e-h]$/.test(subject)&&['past','practice','written'].includes(group))));
     const sets = scoped.length || strictRetest ? scoped : allSets;
     const message = el('p', '', 'inline-message');
     message.setAttribute('role', 'status');
@@ -677,6 +693,10 @@ function escapeText(value) {
     const scopedIds = new Set(sets.flatMap(set => set.items.map(q => q.id)));
     const inProgress = saved && saved.ids.every(id => scopedIds.has(id)) ? saved : undefined;
     const actions = region('div', 'setup-actions');
+    const old=state.sessions['legacy:'+group]??state.sessions[group];
+    if(referenceView&&validSaved(old,()=>true)&&old.ids.some(id=>!isCurrent(subject,group+':'+id))&&old.ids.some(id=>isCurrent(subject,group+':'+id))){
+      actions.append(button('旧範囲の途中記録から再開（参考）',()=>{legacySession=true;session=old;saveSession();focusHeading(renderQuestion());},'quiet'));
+    }
     if (inProgress) {
       const currentSet = questions[group].get(inProgress.ids[inProgress.index]).setTitle;
       const resume = button('続きから', () => {
@@ -721,18 +741,23 @@ function escapeText(value) {
       const total = set.items.length;
       const row = button('', () => begin([set]), 'set-row' + (i === next ? ' next-set' : ''));
       row.append(ring(done, total, '進み具合', done === total),
-        region('span', 'set-info', el('strong', set.title), el('span', done + ' / ' + total + '問', 'muted')),
+        region('span', 'set-info', el('strong', referenceView?set.title:displayTitle(set.title)), el('span', done + ' / ' + total + '問', 'muted'), ...(referenceView?[el('small','参考・現行集計外','muted')]:group==='past'&&subject==='d'?[el('small','近年候補・担当一致未確認','muted')]:[])),
         el('span', '正答率 ' + accuracy, 'set-accuracy'),
         icon('right'));
       return row;
     });
     const flow = selectedUnit ? unitFlow(selectedUnit, 'setup') : null;
-    const examNotes={a:'過去問付き章別問題集・履修確認問題を収録。すべてが過去の試験原題とは未確認です。医学的に補正した箇所があります。',b:'予告問題3問・予想問題18問・記述11問。年度別本試験の再現ではありません。',d:'年度別の復元問題を収録。選択肢・画像・採点条件など原本との完全一致は未確認の箇所があります。',e:'本試・再試を同傾向と仮定した過去問論点の新作類題です（原題ではありません）。',f:'本試験・過去問集約資料の論点に基づく新作類題です（原題ではありません）。',g:'本試・再試を同傾向と仮定した過去問論点の新作類題です（原題ではありません）。',h:'本試験4年の論点に基づく新作類題です（原題ではありません）。'};
-    const retestNote = group==='past' && examNotes[subject] ? el('p',examNotes[subject],'muted') : subject==='c'&&['practice','mock'].includes(group)?el('p','公開教材は予想・模試です。本試験の原題は未収載。','muted'):null;
-    if (strictRetest && !sets.length) { startAll.disabled = true; message.textContent = 'この単元の過去問由来問題は未収載です。全単元表示または予想問題へ進んでください。'; }
+    const scopeNote=group==='past'?examPolicy?.note[subject]:referenceView?'過去問の年度・担当・形式に関する再検証待ち、または旧年度由来の教材です。現行対策の集計対象外です。':subject==='c'&&['practice','mock'].includes(group)?'公開教材は独自の予想・模試です。本試験原題は未収載。':null;
+    const note=scopeNote?el('p',scopeNote,'exam-scope-note'):null;
+    const scopeControls=referenceCount?region('div','exam-scope-controls',
+      el('p','現行対策 '+currentCount+'問　・　参考 '+referenceCount+'問（集計外）','muted'),
+      button(referenceView?'現行対策に戻る':'参考・旧年度・年度未確認を表示',()=>{referenceView=!referenceView;flowUnit=-1;filter='all';focusHeading(setup());},'quiet')):null;
+    if(!sets.length){startAll.disabled=true;message.textContent=referenceView?'参考資料は未掲載です。':group==='past'?'直近5年度・現行担当の原題は確認中。確認できていない問題を過去問扱いしません。独自演習を利用してください。':'この単元の現行対象問題は未掲載です。';}
     const resetScope = selectedUnit ? button('全単元・全セットを表示', () => { flowUnit = -1; focusHeading(setup()); }, 'quiet') : null;
-    return panel(selectedUnit && sets !== allSets ? selectedUnit.title + '｜' + groupNames[group] : groupNames[group],
-      ...[retestNote,flow,resetScope].filter(Boolean), actions, chips, message, region('div', 'set-list', ...rows));
+    const fallback=!referenceView&&!sets.length&&group==='past'&&sections.includes('practice')?flowLink('独自演習へ','?group=practice'):null;
+    const heading=referenceView?'参考教材（現行集計外）｜'+groupNames[group]:groupNames[group];
+    return panel(selectedUnit && sets !== allSets ? displayTitle(selectedUnit.title)+'｜'+heading:heading,
+      ...[note,scopeControls,flow,resetScope,fallback].filter(Boolean), actions, chips, message, region('div', 'set-list', ...rows));
   }
 
   function start(ids) {
@@ -975,7 +1000,9 @@ function escapeText(value) {
     const controls = region('div', 'question-top',
       region('div', 'question-toolbar', close, region('div', 'question-heading', title, count), bookmark),
       progress);
-    const meta = [q.setTitle, q.unit].filter((value, index, all) => value && value !== title.textContent && all.indexOf(value) === index);
+    const category=keyStatus(subject,key);
+    const sourceLabel=category==='reference'?'参考・現行集計外':category==='candidate'?'近年候補・担当一致未確認':category==='course'?'講義問題集（年度原題ではない）':'';
+    const meta = [sourceLabel, category==='reference'?q.setTitle:displayTitle(q.setTitle), displayTitle(q.unit)].filter((value, index, all) => value && value !== title.textContent && all.indexOf(value) === index);
     const stem = el('p', q.stem, 'stem preserve');
     if (active) stem.classList.add('visually-hidden');
     if (q.type === 'cloze') {
@@ -1086,7 +1113,7 @@ function escapeText(value) {
       ...(unanswered ? [el('p', '未回答 ' + unanswered + '問', 'muted')] : [])), buttons];
     if (!reviewing && group === 'quiz' && data.lessons?.[flowUnit]) {
       const unit = data.lessons[flowUnit];
-      const unitIds = data.groups.quiz.filter(set => set.title === unit.title).flatMap(set => set.items.map(q => q.id));
+      const unitIds = data.groups.quiz.filter(set => set.title === unit.title).flatMap(set => set.items.map(q => q.id)).filter(id=>isCurrent(subject,'quiz:'+id));
       const unitCorrect = unitIds.filter(id => state.results['quiz:' + id]?.correct === true).length;
       body.push(unitFlow(unit, 'quiz-result', unitIds.length ? unitCorrect / unitIds.length : 0));
     }
@@ -1131,7 +1158,7 @@ function escapeText(value) {
           focusHeading(lessons());
         }, 'set-row unit-choice');
         control.append(ring(done, unit.cards.length, '確認済み', done === unit.cards.length),
-          region('span', 'set-info', el('strong', (place + 1) + '. ' + unit.title),
+          region('span', 'set-info', el('strong', (place + 1) + '. ' + displayTitle(unit.title)),
             ...(unit.summary ? [el('span', unit.summary, 'unit-summary')] : []),
             el('span', done + ' / ' + unit.cards.length + '枚', 'muted')),
           icon('right'));
@@ -1152,7 +1179,7 @@ function escapeText(value) {
         image.src = '../' + card.image;
         image.loading = 'lazy';
         const figure=region('figure', 'lesson-figure', image, el('figcaption', card.artCaption));
-        window.enhanceStudyFigure?.(figure,{title:card.title,showAlt:true});
+        window.enhanceStudyFigure?.(figure,{title:displayTitle(card.title),showAlt:true});
         body.push(figure);
       }
       if (card.diagram) {
@@ -1184,11 +1211,11 @@ function escapeText(value) {
       check.onchange = () => {
         save('cards', key, check.checked);
       };
-      const article = region('article', 'lesson-card', el('h3', card.title),
+      const article = region('article', 'lesson-card', el('h3', displayTitle(card.title)),
         el('p', '何も見ずに、このカードの内容を声に出して説明してみよう。', 'recall-hint'), show, content,
         ...(card.check ? [selfCheck(card.check)] : []),
         region('label', 'check-row', check, el('span', '確認済み')));
-      const jump = button(card.title, () => {
+      const jump = button(displayTitle(card.title), () => {
         overview.open = false;
         article.scrollIntoView({block: 'start'});
       }, 'jump-link');
@@ -1253,7 +1280,7 @@ function escapeText(value) {
     const schedule = () => {
       if (!frame) frame = window.requestAnimationFrame(() => { frame = 0; syncPosition(); });
     };
-    const heading = panel(unit.title, button('単元一覧へ', () => {
+    const heading = panel(displayTitle(unit.title), button('単元一覧へ', () => {
       flowUnit = -1;
       lessonIndex = -1;
       focusHeading(lessons());
@@ -1320,8 +1347,8 @@ function escapeText(value) {
   open(group);
   if (params.get('review') === '1') {
     const saved = state.sessions.review;
-    const missed = [...backlog.keys()].filter(key => state.results[key]?.correct === false);
-    if (params.get('resume') === '1' && resumable(saved, id => backlog.has(id))) {
+    const missed = [...backlog.keys()].filter(key => isCurrent(subject,key)&&state.results[key]?.correct === false);
+    if (params.get('resume') === '1' && resumable(saved, id => backlog.has(id)&&isCurrent(subject,id))) {
       reviewing = true;
       session = saved;
       saveSession();

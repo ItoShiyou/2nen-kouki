@@ -53,7 +53,7 @@
   function metrics(id) {
     try {
       const state=JSON.parse(localStorage.getItem('2nen-kouki:'+codeFor(id)+':study')||'{}');
-      const keys=available[codeFor(id)];
+      const keys=available[codeFor(id)]?.filter(key=>window.Med2ExamScope?.current(codeFor(id),key)??true);
       if(!Array.isArray(keys))return null;
       const answers=keys.map(key=>state.results?.[key]).filter(result=>typeof result?.correct==='boolean');
       return {total:keys.length,answered:answers.length,correct:answers.filter(a=>a.correct).length};
@@ -149,7 +149,7 @@
       manual.hidden=!isManual;
       current.disabled=!isManual;unit.disabled=!isManual;
       const m=metrics(subjectSelect.value);
-      document.getElementById('goal-mode-hint').textContent=isManual?'例：カード30枚、過去問100問、学習20時間。':'既存の演習記録から現在の数を自動取得します。'+(m?' 全'+m.total+'問。':' 読み込めないときは進捗を未取得として表示します。');
+      document.getElementById('goal-mode-hint').textContent=isManual?'例：カード30枚、過去問100問、学習20時間。':'現行対策に含まれる演習記録を自動取得します。参考教材の記録は保持し、集計から除外します。'+(m?' 全'+m.total+'問。':' 読み込めないときは進捗を未取得として表示します。');
       if(!isManual&&m)target.max=m.total;else target.removeAttribute('max');
       unit.required=isManual;current.required=isManual;
     }
