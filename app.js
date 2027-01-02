@@ -688,6 +688,7 @@ function escapeText(value) {
     function begin(sets) {
       const ids = sets.flatMap(set => set.items.map(q => q.id)).filter(id => {
         const key = group + ':' + id;
+        if (filter === 'unanswered') return typeof state.results[key]?.correct !== 'boolean';
         if (filter === 'missed') return state.results[key]?.correct === false;
         if (filter === 'marked') return state.marks[key];
         return true;
@@ -731,6 +732,7 @@ function escapeText(value) {
     actions.append(startAll);
 
     const chips = region('div', 'filter-chips');
+    const unanswered = button('未演習の問題', () => setFilter('unanswered'), 'chip');
     const missed = button('間違えた問題', () => setFilter('missed'), 'chip');
     const marked = button('ブックマーク', () => setFilter('marked'), 'chip');
     const shuffle = button('シャッフル', () => {
@@ -743,12 +745,13 @@ function escapeText(value) {
       updateFilters();
     }
     function updateFilters() {
+      unanswered.setAttribute('aria-pressed', filter === 'unanswered');
       missed.setAttribute('aria-pressed', filter === 'missed');
       marked.setAttribute('aria-pressed', filter === 'marked');
       message.textContent = '';
     }
     updateFilters();
-    chips.append(missed, marked, shuffle);
+    chips.append(unanswered, missed, marked, shuffle);
 
     const progress = sets.map(set => stats(set.items.map(q => group + ':' + q.id), state));
     const next = progress.findIndex(({done}, i) => done < sets[i].items.length);
@@ -1120,7 +1123,8 @@ function escapeText(value) {
         region('details', 'result-item',
           region('summary', '', el('span', title, 'result-number'), el('span', q.setTitle)),
           ...(q.context ? [el('p', q.context, 'preserve')] : []),
-          el('p', q.stem, 'preserve'), ...[questionFigure(q.figure,'設問図')].filter(Boolean), feedback(q, entry, entry.correct, true), ...(q.checks?.length&&entry.self?[el('p','自己採点：'+(entry.checks?.length??0)+' / '+q.checks.length+'項目','muted')]:[]))));
+          el('p', q.stem, 'preserve'), ...[questionFigure(q.figure,'設問図')].filter(Boolean), feedback(q, entry, entry.correct, true), ...(q.checks?.length&&entry.self?[el('p','自己採点：'+q.checks.filter((_, i) => entry.checks?.includes(i)).length+' / '+q.checks.length+'項目','muted'),
+            ...(group==='examformat'&&!reviewing ? [region('ul', 'preserve', ...q.checks.map((text, i) => el('li', (entry.checks?.includes(i) ? '達成：' : '次回の重点：') + text)))] : [])]:[]))));
     }
     const wrong = session.entries.filter(entry => entry.correct === false &&
       (reviewing || group !== 'mock' || entry.selected?.length)).length;
@@ -1146,7 +1150,20 @@ function escapeText(value) {
       body.push(unitFlow(unit, 'quiz-result', unitIds.length ? unitCorrect / unitIds.length : 0));
     }
     if (missed.length) body.push(reviewList('間違えた問題', entries.filter(({entry}) => !entry.correct)));
-    if (!reviewing && group === 'mock' && correct) body.push(reviewList('正解した問題', entries.filter(({entry}) => entry.correct)));
+    // Exam-format written rubric achievements are informative, not official exam points.
+    if (!reviewing && group === 'examformat') {
+      const rubricRows = entries.filter(({q}) => q.type === 'written' && q.checks?.length);
+      if (rubricRows.length) {
+        const assessed = rubricRows.filter(({entry}) => entry.self && typeof entry.correct === 'boolean');
+        const possible = rubricRows.reduce((n, {q}) => n + q.checks.length, 0);
+        const met = assessed.reduce((n, {q, entry}) => n + q.checks.filter((_, i) => entry.checks?.includes(i)).length, 0);
+        body.push(region('section', 'result-list', el('h2', '記述の自己採点・項目別達成'),
+          region('div', 'feedback', el('p', '達成項目 ' + met + ' / ' + possible + '項目'),
+            el('p', '自己採点済み ' + assessed.length + ' / ' + rubricRows.length + '問', 'muted'),
+            el('p', '採点要点の自己評価です。本試験の配点・得点とは異なります。全項目達成の問題のみ上の正答数に含みます。', 'muted'))));
+      }
+    }
+    if (!reviewing && (group === 'mock' || group === 'examformat') && correct) body.push(reviewList('正解した問題', entries.filter(({entry}) => entry.correct)));
     const title = el('h1', '結果');
     activity.replaceChildren(region('div', 'panel result-panel', title, ...body));
     return title;
